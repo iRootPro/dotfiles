@@ -431,6 +431,95 @@ check_tmux_live() {
   fi
 }
 
+check_macos_bar_stack() {
+  [ "$OS" = "Darwin" ] || return 0
+
+  section "SketchyBar / Window Manager"
+
+  local theme_file="$HOME/.local/state/dotfiles/theme/sketchybar.env"
+  local expected_height actual_external bar_json bar_height agent_drawing current_theme line
+
+  check_optional_command sketchybar
+  check_optional_command yabai
+  check_optional_command skhd
+
+  if command -v launchctl >/dev/null 2>&1; then
+    local launchctl_list
+    launchctl_list="$(launchctl list 2>/dev/null || true)"
+
+    if printf '%s\n' "$launchctl_list" | grep -q 'homebrew.mxcl.sketchybar'; then
+      pass "SketchyBar launch agent loaded"
+    else
+      warn "SketchyBar launch agent not loaded"
+    fi
+
+    if printf '%s\n' "$launchctl_list" | grep -q 'com.koekeishiya.skhd'; then
+      pass "skhd launch agent loaded"
+    else
+      warn "skhd launch agent not loaded"
+    fi
+
+    if printf '%s\n' "$launchctl_list" | grep -Eq 'com\.asmvik\.yabai|com\.koekeishiya\.yabai'; then
+      pass "yabai launch agent loaded"
+    else
+      warn "yabai launch agent not loaded"
+    fi
+  fi
+
+  if [ -f "$theme_file" ]; then
+    pass "SketchyBar theme generated"
+  else
+    current_theme="catppuccin-mocha"
+    if IFS= read -r line <"$HOME/.local/state/dotfiles/theme/current" 2>/dev/null; then
+      current_theme="${line:-$current_theme}"
+    fi
+    warn "SketchyBar theme missing; run: dotfiles theme set $current_theme"
+  fi
+
+  expected_height="34"
+  if [ -f "$theme_file" ]; then
+    while IFS= read -r line; do
+      case "$line" in
+        'export SKETCHYBAR_HEIGHT='*)
+          expected_height="${line#export SKETCHYBAR_HEIGHT=}"
+          break
+          ;;
+      esac
+    done <"$theme_file"
+    expected_height="${expected_height:-34}"
+  fi
+
+  if command -v sketchybar >/dev/null 2>&1; then
+    bar_json="$(sketchybar --query bar 2>/dev/null || true)"
+    if [ -n "$bar_json" ] && command -v jq >/dev/null 2>&1; then
+      bar_height="$(printf '%s' "$bar_json" | jq -r '.height // empty' 2>/dev/null || true)"
+      if [ "$bar_height" = "$expected_height" ]; then
+        pass "SketchyBar height $bar_height"
+      else
+        warn "SketchyBar height ${bar_height:-unknown}; expected $expected_height"
+      fi
+    else
+      warn "SketchyBar live query unavailable"
+    fi
+
+    if sketchybar --query agent_notify >/dev/null 2>&1; then
+      agent_drawing="$(sketchybar --query agent_notify 2>/dev/null | jq -r '.geometry.drawing // empty' 2>/dev/null || true)"
+      pass "SketchyBar agent_notify item${agent_drawing:+ ($agent_drawing)}"
+    else
+      warn "SketchyBar agent_notify item missing"
+    fi
+  fi
+
+  if command -v yabai >/dev/null 2>&1; then
+    actual_external="$(yabai -m config external_bar 2>/dev/null || true)"
+    if [ "$actual_external" = "main:${expected_height}:0" ]; then
+      pass "yabai external_bar $actual_external"
+    else
+      warn "yabai external_bar ${actual_external:-unknown}; expected main:${expected_height}:0"
+    fi
+  fi
+}
+
 main() {
   while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -472,6 +561,7 @@ EOF
   check_brewfile
   check_git_safety
   check_tmux_live
+  check_macos_bar_stack
 
   [ "$mode" = "full" ] && printf '\n'
 

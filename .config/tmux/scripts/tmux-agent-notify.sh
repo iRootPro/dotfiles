@@ -31,9 +31,42 @@ clear_notification() {
   fi
 }
 
+waiting_detail() {
+  local session state path pane
+
+  while IFS= read -r session; do
+    [ -n "$session" ] || continue
+    state="$(tmux show-options -qv -t "$session" @opencode_state 2>/dev/null || true)"
+    [ "$state" = waiting ] || continue
+    path="$(tmux show-options -qv -t "$session" @opencode_path 2>/dev/null || true)"
+    [ -n "$path" ] || path="$(tmux display-message -p -t "$session" '#{pane_current_path}' 2>/dev/null || true)"
+    printf '%s needs input\n' "$(basename "${path:-opencode}")"
+    return 0
+  done < <(tmux list-sessions -F '#{session_name}' 2>/dev/null || true)
+
+  while IFS='|' read -r pane path; do
+    [ -n "$pane" ] || continue
+    state="$(tmux show-options -pqv -t "$pane" @opencode_state 2>/dev/null || true)"
+    [ "$state" = waiting ] || continue
+    printf '%s needs input\n' "$(basename "${path:-opencode}")"
+    return 0
+  done < <(tmux list-panes -a -F '#{pane_id}|#{pane_current_path}' 2>/dev/null || true)
+
+  return 1
+}
+
 if [ "$mode" = "clear" ]; then
   clear_notification
   exit 0
+fi
+
+if [ "$mode" = "sync" ]; then
+  if detail="$(waiting_detail)"; then
+    DOTFILES_AGENT_NOTIFY_TTL=0 "$0" waiting opencode "$detail"
+    exit 0
+  fi
+  clear_notification
+  exit 1
 fi
 
 if [ "$mode" = "open" ]; then

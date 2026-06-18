@@ -332,9 +332,17 @@ set_state() {
   [ "$old_state" != "$state" ] || exit 0
   [ -x "$notify_script" ] || exit 0
   case "$state" in
-    waiting) "$notify_script" waiting opencode "$label needs input" ;;
+    waiting) DOTFILES_AGENT_NOTIFY_TTL=0 "$notify_script" waiting opencode "$label needs input" ;;
+    working)
+      if [ "$old_state" = waiting ]; then
+        "$notify_script" sync || true
+      fi
+      ;;
     idle)
-      [ "$old_state" = working ] || exit 0
+      if "$notify_script" sync; then
+        exit 0
+      fi
+      [ "$old_state" = working ] || [ "$old_state" = waiting ] || exit 0
       "$notify_script" done opencode "$label finished"
       ;;
   esac
