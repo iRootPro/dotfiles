@@ -11,14 +11,21 @@ VOLUME="${INFO:-}"
 MUTED="$(osascript -e 'output muted of (get volume settings)' 2>/dev/null || printf 'false')"
 
 case "$MUTED:$VOLUME" in
-  true:*) ICON="󰖁"; LABEL="muted" ;;
+  true:*) ICON="󰖁"; LABEL="muted"; DRAWING=on ;;
   *:[6-9][0-9]|*:100) ICON="󰕾"; LABEL="$VOLUME%" ;;
   *:[3-5][0-9]) ICON="󰖀"; LABEL="$VOLUME%" ;;
   *:[1-9]|*:[1-2][0-9]) ICON="󰕿"; LABEL="$VOLUME%" ;;
-  *) ICON="󰖁"; LABEL="0%" ;;
+  *) ICON="󰖁"; LABEL="0%"; DRAWING=on ;;
 esac
 
+case "$VOLUME" in
+  [1-9]) DRAWING=on ;;
+esac
+
+DRAWING="${DRAWING:-off}"
+
 sketchybar --set "$NAME" \
+  drawing="$DRAWING" \
   icon="$ICON" \
   icon.color="$SKETCHYBAR_DIM" \
   label.color="$SKETCHYBAR_FG" \
