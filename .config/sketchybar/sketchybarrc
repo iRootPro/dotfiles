@@ -88,12 +88,12 @@ sketchybar --add item agent_notify right \
     icon=agent \
     icon.color="$SKETCHYBAR_ACCENT" \
     label.color="$SKETCHYBAR_FG" \
-    label.max_chars=42 \
+    label.max_chars=28 \
     background.drawing=on \
     background.color="$SKETCHYBAR_SURFACE" \
     background.border_color="$SKETCHYBAR_ACCENT" \
     background.border_width=1 \
-    click_script="$HOME/.config/tmux/scripts/tmux-agent-notify.sh clear"
+    click_script="$HOME/.config/tmux/scripts/tmux-agent-notify.sh open"
 
 sketchybar --add item clock right \
   --set clock update_freq=10 icon= icon.color="$SKETCHYBAR_DIM" label.font="$FONT:Bold:13.0" script="$PLUGIN_DIR/clock.sh" \

@@ -36,6 +36,14 @@ if [ "$mode" = "clear" ]; then
   exit 0
 fi
 
+if [ "$mode" = "open" ]; then
+  clear_notification
+  if [ -x "$HOME/.config/tmux/scripts/tmux-opencode-session-manager.sh" ]; then
+    "$HOME/.config/tmux/scripts/tmux-opencode-session-manager.sh" list >/dev/null 2>&1 &
+  fi
+  exit 0
+fi
+
 case "$mode" in
   waiting) kind="WAIT" ;;
   done) kind="DONE" ;;
