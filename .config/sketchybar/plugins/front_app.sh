@@ -3,7 +3,7 @@
 THEME_FILE="${DOTFILES_THEME_DIR:-$HOME/.local/state/dotfiles/theme}/sketchybar.env"
 [ -f "$THEME_FILE" ] && . "$THEME_FILE"
 
-SKETCHYBAR_DIM="0xff8a8a8a"
+SKETCHYBAR_DIM="0xff9a9a9a"
 SKETCHYBAR_ACCENT="${SKETCHYBAR_ACCENT:-0xffcba6f7}"
 
 app="${INFO:-}"

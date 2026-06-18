@@ -25,7 +25,7 @@ case "${SELECTED:-false}" in
       label.drawing=off \
       background.drawing=on \
       background.color="$SKETCHYBAR_SURFACE" \
-      background.border_color="$SKETCHYBAR_ACCENT"
+      background.border_width=0
     ;;
   *)
     if [ "${count:-0}" -gt 0 ] 2>/dev/null; then
@@ -35,7 +35,7 @@ case "${SELECTED:-false}" in
         label.drawing=off \
         background.drawing=on \
         background.color="$SKETCHYBAR_SURFACE" \
-        background.border_color="$SKETCHYBAR_BORDER"
+        background.border_width=0
     else
       sketchybar --set "$NAME" \
         drawing=off \
