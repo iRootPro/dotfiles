@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# dotfiles:summary=Reload fish and tmux config when available
+# dotfiles:summary=Reload shell, tmux, SketchyBar, and skhd when available
 # dotfiles:examples=dotfiles reload
 
 set -euo pipefail
@@ -13,4 +13,14 @@ fi
 if [ -n "${TMUX:-}" ]; then
   tmux source-file "$HOME/.config/tmux/tmux.conf"
   tmux display-message "dotfiles: tmux reloaded"
+fi
+
+if command -v sketchybar >/dev/null 2>&1; then
+  sketchybar --reload >/dev/null 2>&1 || true
+fi
+
+if command -v launchctl >/dev/null 2>&1 && launchctl list 2>/dev/null | grep -q 'com.koekeishiya.skhd'; then
+  launchctl kickstart -k "gui/$(id -u)/com.koekeishiya.skhd" >/dev/null 2>&1 || true
+elif command -v skhd >/dev/null 2>&1; then
+  skhd --reload >/dev/null 2>&1 || true
 fi

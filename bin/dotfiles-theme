@@ -253,7 +253,7 @@ if-shell 'command -v gitmux >/dev/null 2>&1' \\
 
 set -g window-status-current-format '#[fg=$FG,bg=$SURFACE] #I #{?#{automatic-rename},#{?#{&&:#{==:#{pane_current_command},node},#{&&:#{!=:#{pane_title},#{host}},#{!=:#{pane_title},#{host_short}}}},#{pane_title},#W},#W} #[default]'
 set -g window-status-format '#[fg=$DIM] #I #{?#{automatic-rename},#{?#{&&:#{==:#{pane_current_command},node},#{&&:#{!=:#{pane_title},#{host}},#{!=:#{pane_title},#{host_short}}}},#{pane_title},#W},#W} #[default]'
-set -g status-right '#{?@agent_notify_message,#[fg=$DIM]agent #[fg=$FG]#{@agent_notify_message} #[default] ,}$continuum_save#[fg=$DIM]theme #[fg=$FG]$THEME_ID #[default]'
+set -g status-right '#{?@agent_notify_message,#[fg=$DIM]agent #[fg=$FG]#{@agent_notify_message} #[default] ,}$continuum_save'
 EOF
 }
 

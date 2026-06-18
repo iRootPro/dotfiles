@@ -46,9 +46,14 @@ message="$kind $title"
 [ -z "$detail" ] || message="$message: $detail"
 
 now="$(date +%s)-$$-${RANDOM:-0}"
-tmux set-option -gq @agent_notify_message "$message" >/dev/null
-tmux set-option -gq @agent_notify_at "$now" >/dev/null
-tmux set-option -gq @agent_notify_kind "$mode" >/dev/null
+
+tmux set-option -gq @agent_notify_at "$now" >/dev/null 2>&1 || true
+tmux set-option -gq @agent_notify_kind "$mode" >/dev/null 2>&1 || true
+if [ "${DOTFILES_AGENT_NOTIFY_TMUX_STATUS:-0}" != "0" ]; then
+  tmux set-option -gq @agent_notify_message "$message" >/dev/null 2>&1 || true
+else
+  tmux set-option -gq @agent_notify_message '' >/dev/null 2>&1 || true
+fi
 
 if command -v sketchybar >/dev/null 2>&1; then
   case "$mode" in
