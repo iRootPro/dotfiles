@@ -239,6 +239,7 @@ set -g pane-border-style 'fg=$BORDER,bg=default'
 set -g status-style 'bg=$BG,fg=$FG'
 set -g status-left-style 'bg=$BG,fg=$FG'
 set -g status-right-style 'bg=$BG,fg=$FG'
+set -g status-right-length 160
 set -g window-status-current-style 'fg=$ACCENT,bg=$BG,bold'
 set -g window-status-style 'fg=$FG,bg=$BG'
 set -g @catppuccin_flavor '$catppuccin_flavour'
@@ -247,12 +248,12 @@ set -g @catppuccin_status_background '$BG'
 set -g @fzf-url-fzf-options '-p 60%,30% --prompt="   " --border-label=" Open URL " --color=bg+:$SURFACE,bg:$BG,spinner:$WARN,hl:$ACCENT,fg:$FG,header:$DIM,info:$DIM,pointer:$ACCENT,marker:$SUCCESS,fg+:$FG,prompt:$ACCENT,hl+:$ACCENT,border:$BORDER,label:$ACCENT'
 
 if-shell 'command -v gitmux >/dev/null 2>&1' \\
-  "set -g status-left '#{?client_prefix,#[fg=$BG,bg=$WARN,bold] PREFIX #[default] ,}#[fg=$ACCENT,bold]#S #[fg=$BORDER]│ #[default]#[fg=$DIM]#(gitmux -timeout 200ms -cfg $STATE_DIR/gitmux.conf) '" \\
-  "set -g status-left '#{?client_prefix,#[fg=$BG,bg=$WARN,bold] PREFIX #[default] ,}#[fg=$ACCENT,bold]#S #[fg=$BORDER]│ #[default]'"
+  "set -g status-left '#{?client_prefix,#[fg=$BG]#[bg=$WARN]#[bold] PREFIX #[default] ,}#[fg=$ACCENT,bold]#S #[fg=$BORDER]│ #[default]#[fg=$DIM]#(gitmux -timeout 200ms -cfg $STATE_DIR/gitmux.conf) '" \\
+  "set -g status-left '#{?client_prefix,#[fg=$BG]#[bg=$WARN]#[bold] PREFIX #[default] ,}#[fg=$ACCENT,bold]#S #[fg=$BORDER]│ #[default]'"
 
 set -g window-status-current-format '#[fg=$ACCENT,bg=$BG,bold] #I #{?#{automatic-rename},#{?#{&&:#{==:#{pane_current_command},node},#{&&:#{!=:#{pane_title},#{host}},#{!=:#{pane_title},#{host_short}}}},#{pane_title},#W},#W} #[default]'
 set -g window-status-format '#[fg=$DIM] #I #[fg=$FG]#{?#{automatic-rename},#{?#{&&:#{==:#{pane_current_command},node},#{&&:#{!=:#{pane_title},#{host}},#{!=:#{pane_title},#{host_short}}}},#{pane_title},#W},#W} #[default]'
-set -g status-right '$continuum_save#[fg=$DIM]theme #[fg=$ACCENT]$THEME_ID #[default]'
+set -g status-right '#{?@agent_notify_message,#[fg=$BG]#[bg=$ACCENT] agent #[fg=$FG]#[bg=$SURFACE] #{@agent_notify_message} #[default] ,}$continuum_save#[fg=$DIM]theme #[fg=$ACCENT]$THEME_ID #[default]'
 EOF
 }
 

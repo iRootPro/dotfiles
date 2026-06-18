@@ -7,6 +7,7 @@ prefix="${TMUX_OPENCODE_PREFIX:-opencode-}"
 command="${TMUX_OPENCODE_COMMAND:-opencode}"
 popup_width="${TMUX_OPENCODE_POPUP_WIDTH:-90%}"
 popup_height="${TMUX_OPENCODE_POPUP_HEIGHT:-90%}"
+notify_script="${TMUX_AGENT_NOTIFY_SCRIPT:-$HOME/.config/tmux/scripts/tmux-agent-notify.sh}"
 fzf_colors='bg+:#313244,bg:#1e1e2e,spinner:#f5e0dc,hl:#89b4fa,fg:#cdd6f4,header:#6c7086,info:#6c7086,pointer:#cba6f7,marker:#a6e3a1,fg+:#cdd6f4,prompt:#89b4fa,hl+:#cba6f7,border:#45475a,label:#cba6f7'
 theme_dir="${DOTFILES_THEME_DIR:-$HOME/.local/state/dotfiles/theme}"
 [ -f "$theme_dir/fzf-colors" ] && fzf_colors="$(cat "$theme_dir/fzf-colors")"
@@ -299,7 +300,7 @@ kill_session() {
 }
 
 set_state() {
-  local state="${1:-idle}" opencode_session="${2:-}" session pane_cmd command_name now
+  local state="${1:-idle}" opencode_session="${2:-}" session pane_cmd command_name now old_state path label
   [ -n "${TMUX_PANE:-}" ] || exit 0
   session="$(tmux display-message -p -t "$TMUX_PANE" '#{session_name}' 2>/dev/null || true)"
   [ -n "$session" ] || exit 0
@@ -314,6 +315,11 @@ set_state() {
     *) state='unknown' ;;
   esac
 
+  old_state="$(tmux show-options -qv -t "$session" @opencode_state 2>/dev/null || true)"
+  path="$(tmux show-options -qv -t "$session" @opencode_path 2>/dev/null || true)"
+  [ -n "$path" ] || path="$(tmux display-message -p -t "$TMUX_PANE" '#{pane_current_path}' 2>/dev/null || true)"
+  label="$(basename "${path:-opencode}")"
+
   now="$(date +%s)"
   tmux set-option -t "$session" @opencode_state "$state" >/dev/null
   tmux set-option -t "$session" @opencode_state_at "$now" >/dev/null
@@ -322,6 +328,16 @@ set_state() {
   tmux set-option -p -t "$TMUX_PANE" @opencode_state "$state" >/dev/null
   tmux set-option -p -t "$TMUX_PANE" @opencode_state_at "$now" >/dev/null
   [ -n "$opencode_session" ] && tmux set-option -p -t "$TMUX_PANE" @opencode_session_id "$opencode_session" >/dev/null
+
+  [ "$old_state" != "$state" ] || exit 0
+  [ -x "$notify_script" ] || exit 0
+  case "$state" in
+    waiting) "$notify_script" waiting opencode "$label needs input" ;;
+    idle)
+      [ "$old_state" = working ] || exit 0
+      "$notify_script" done opencode "$label finished"
+      ;;
+  esac
 }
 
 case "$mode" in
