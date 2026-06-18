@@ -55,6 +55,62 @@ waiting_detail() {
   return 1
 }
 
+waiting_targets() {
+  local session state pane
+
+  while IFS= read -r session; do
+    [ -n "$session" ] || continue
+    state="$(tmux show-options -qv -t "$session" @opencode_state 2>/dev/null || true)"
+    [ "$state" = waiting ] || continue
+    printf 'session|%s\n' "$session"
+  done < <(tmux list-sessions -F '#{session_name}' 2>/dev/null || true)
+
+  while IFS='|' read -r session pane; do
+    [[ "$session" == opencode-* ]] && continue
+    [ -n "$pane" ] || continue
+    state="$(tmux show-options -pqv -t "$pane" @opencode_state 2>/dev/null || true)"
+    [ "$state" = waiting ] || continue
+    printf 'pane|%s\n' "$pane"
+  done < <(tmux list-panes -a -F '#{session_name}|#{pane_id}' 2>/dev/null || true)
+}
+
+host_client() {
+  tmux list-clients -F '#{client_name}|#{session_name}' 2>/dev/null | while IFS='|' read -r client session; do
+    [[ "$session" == opencode-* ]] && continue
+    printf '%s\n' "$client"
+    break
+  done
+}
+
+jump_target() {
+  local kind_target="$1" kind target client target_session
+  kind="${kind_target%%|*}"
+  target="${kind_target#*|}"
+  client="$(host_client)"
+
+  case "$kind" in
+    session)
+      if [ -n "$client" ]; then
+        tmux switch-client -c "$client" -t "=$target" 2>/dev/null || return 1
+      else
+        tmux switch-client -t "=$target" 2>/dev/null || return 1
+      fi
+      ;;
+    pane)
+      target_session="$(tmux display-message -p -t "$target" '#{session_name}' 2>/dev/null || true)"
+      [ -n "$target_session" ] || return 1
+      if [ -n "$client" ]; then
+        tmux switch-client -c "$client" -t "=$target_session" 2>/dev/null || return 1
+      else
+        tmux switch-client -t "=$target_session" 2>/dev/null || return 1
+      fi
+      tmux select-window -t "$target" 2>/dev/null || true
+      tmux select-pane -t "$target" 2>/dev/null || true
+      ;;
+    *) return 1 ;;
+  esac
+}
+
 if [ "$mode" = "clear" ]; then
   clear_notification
   exit 0
@@ -71,6 +127,10 @@ fi
 
 if [ "$mode" = "open" ]; then
   clear_notification
+  mapfile -t targets < <(waiting_targets)
+  if [ "${#targets[@]}" -eq 1 ] && jump_target "${targets[0]}"; then
+    exit 0
+  fi
   if [ -x "$HOME/.config/tmux/scripts/tmux-opencode-session-manager.sh" ]; then
     "$HOME/.config/tmux/scripts/tmux-opencode-session-manager.sh" list >/dev/null 2>&1 &
   fi

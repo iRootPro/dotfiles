@@ -17,16 +17,19 @@ if [ "$PERCENTAGE" = "" ]; then
 fi
 
 case "${PERCENTAGE}" in
-  9[0-9]|100) ICON=""; COLOR="$SKETCHYBAR_SUCCESS"
-  ;;
-  [6-8][0-9]) ICON=""; COLOR="$SKETCHYBAR_FG"
-  ;;
-  [3-5][0-9]) ICON=""; COLOR="$SKETCHYBAR_DIM"
-  ;;
-  [1-2][0-9]) ICON=""; COLOR="$SKETCHYBAR_WARN"
-  ;;
-  *) ICON=""; COLOR="$SKETCHYBAR_ERROR"
+  9[0-9]|100) ICON="" ;;
+  [6-8][0-9]) ICON="" ;;
+  [3-5][0-9]) ICON="" ;;
+  [1-2][0-9]) ICON="" ;;
+  *) ICON="" ;;
 esac
+
+COLOR="$SKETCHYBAR_DIM"
+if [ "$PERCENTAGE" -lt 10 ] 2>/dev/null; then
+  COLOR="$SKETCHYBAR_ERROR"
+elif [ "$PERCENTAGE" -lt 25 ] 2>/dev/null; then
+  COLOR="$SKETCHYBAR_WARN"
+fi
 
 if [ -n "$CHARGING" ]; then
   ICON=""
