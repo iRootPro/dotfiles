@@ -1,92 +1,108 @@
-# This is a demo config to showcase some of the most important commands.
-# It is meant to be changed and configured, as it is intentionally kept sparse.
-# For a (much) more advanced configuration example see my dotfiles:
-# https://github.com/FelixKratz/dotfiles
+#!/usr/bin/env bash
 
 PLUGIN_DIR="$CONFIG_DIR/plugins"
+THEME_FILE="${DOTFILES_THEME_DIR:-$HOME/.local/state/dotfiles/theme}/sketchybar.env"
+[ -f "$THEME_FILE" ] && . "$THEME_FILE"
 
-##### Bar Appearance #####
-# Configuring the general appearance of the bar.
-# These are only some of the options available. For all options see:
-# https://felixkratz.github.io/SketchyBar/config/bar
-# If you are looking for other colors, see the color picker:
-# https://felixkratz.github.io/SketchyBar/config/tricks#color-picker
+SKETCHYBAR_BAR="${SKETCHYBAR_BAR:-0xcc1e1e2e}"
+SKETCHYBAR_BG="${SKETCHYBAR_BG:-0xff1e1e2e}"
+SKETCHYBAR_FG="${SKETCHYBAR_FG:-0xffcdd6f4}"
+SKETCHYBAR_SURFACE="${SKETCHYBAR_SURFACE:-0xff313244}"
+SKETCHYBAR_BORDER="${SKETCHYBAR_BORDER:-0xff45475a}"
+SKETCHYBAR_DIM="${SKETCHYBAR_DIM:-0xff6c7086}"
+SKETCHYBAR_ACCENT="${SKETCHYBAR_ACCENT:-0xffcba6f7}"
+SKETCHYBAR_WARN="${SKETCHYBAR_WARN:-0xfff9e2af}"
+SKETCHYBAR_SUCCESS="${SKETCHYBAR_SUCCESS:-0xffa6e3a1}"
+SKETCHYBAR_ERROR="${SKETCHYBAR_ERROR:-0xfff38ba8}"
 
-sketchybar --bar position=top height=40 blur_radius=30 color=0x40000000
+BAR_HEIGHT="${SKETCHYBAR_HEIGHT:-40}"
+FONT="MesloLGLDZ Nerd Font Mono"
 
-##### Changing Defaults #####
-# We now change some default values, which are applied to all further items.
-# For a full list of all available item properties see:
-# https://felixkratz.github.io/SketchyBar/config/items
+sketchybar --bar \
+  position=top \
+  height="$BAR_HEIGHT" \
+  blur_radius=24 \
+  color="$SKETCHYBAR_BAR" \
+  padding_left=12 \
+  padding_right=12
 
 default=(
-  padding_left=5
-  padding_right=5
-  icon.font="Hack Nerd Font:Bold:17.0"
-  label.font="Hack Nerd Font:Bold:14.0"
-  icon.color=0xffffffff
-  label.color=0xffffffff
-  icon.padding_left=4
-  icon.padding_right=4
-  label.padding_left=4
-  label.padding_right=4
+  padding_left=3
+  padding_right=3
+  icon.font="$FONT:Bold:14.0"
+  label.font="$FONT:Bold:12.0"
+  icon.color="$SKETCHYBAR_FG"
+  label.color="$SKETCHYBAR_FG"
+  icon.padding_left=6
+  icon.padding_right=5
+  label.padding_left=3
+  label.padding_right=7
+  background.height=26
+  background.corner_radius=8
 )
 sketchybar --default "${default[@]}"
 
-##### Adding Mission Control Space Indicators #####
-# Let's add some mission control spaces:
-# https://felixkratz.github.io/SketchyBar/config/components#space----associate-mission-control-spaces-with-an-item
-# to indicate active and available mission control spaces.
+sketchybar --add event yabai_space_update
 
-SPACE_ICONS=("1" "2" "3" "4" "5" "6" "7" "8" "9" "10")
-for i in "${!SPACE_ICONS[@]}"
-do
-  sid="$(($i+1))"
+spaces=()
+if command -v yabai >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
+  while IFS= read -r sid; do
+    [ -n "$sid" ] && spaces+=("$sid")
+  done < <(yabai -m query --spaces --display 2>/dev/null | jq -r '.[].index' 2>/dev/null)
+fi
+[ "${#spaces[@]}" -gt 0 ] || spaces=(1 2 3 4 5 6)
+
+for sid in "${spaces[@]}"; do
   space=(
     space="$sid"
-    icon="${SPACE_ICONS[i]}"
-    icon.font="Hack Nerd Font:Bold:14.0"
-    icon.padding_left=7
-    icon.padding_right=7
-    background.color=0x40ffffff
-    background.corner_radius=5
-    background.height=25
+    icon="$sid"
+    icon.font="$FONT:Bold:13.0"
+    icon.padding_left=8
+    icon.padding_right=8
+    label.font="$FONT:Bold:11.0"
     label.drawing=off
+    background.drawing=off
+    background.color="$SKETCHYBAR_SURFACE"
+    background.border_color="$SKETCHYBAR_BORDER"
+    background.border_width=1
     script="$PLUGIN_DIR/space.sh"
     click_script="yabai -m space --focus $sid"
   )
-  sketchybar --add space space."$sid" left --set space."$sid" "${space[@]}"
+  sketchybar --add space space."$sid" left \
+    --set space."$sid" "${space[@]}" \
+    --subscribe space."$sid" space_change yabai_space_update
 done
 
-##### Adding Left Items #####
-# We add some regular items to the left side of the bar, where
-# only the properties deviating from the current defaults need to be set
-
 sketchybar --add item chevron left \
-           --set chevron icon= label.drawing=off \
-           --add item front_app left \
-           --set front_app icon.drawing=off script="$PLUGIN_DIR/front_app.sh" \
-           --subscribe front_app front_app_switched
+  --set chevron icon= icon.color="$SKETCHYBAR_DIM" label.drawing=off \
+  --add item front_app left \
+  --set front_app \
+    icon= \
+    icon.color="$SKETCHYBAR_DIM" \
+    label.max_chars=64 \
+    script="$PLUGIN_DIR/front_app.sh" \
+  --subscribe front_app front_app_switched space_change yabai_space_update
 
-##### Adding Right Items #####
-# In the same way as the left items we can add items to the right side.
-# Additional position (e.g. center) are available, see:
-# https://felixkratz.github.io/SketchyBar/config/items#adding-items-to-sketchybar
-
-# Some items refresh on a fixed cycle, e.g. the clock runs its script once
-# every 10s. Other items respond to events they subscribe to, e.g. the
-# volume.sh script is only executed once an actual change in system audio
-# volume is registered. More info about the event system can be found here:
-# https://felixkratz.github.io/SketchyBar/config/events
+sketchybar --add item agent_notify right \
+  --set agent_notify \
+    drawing=off \
+    icon=agent \
+    icon.color="$SKETCHYBAR_ACCENT" \
+    label.color="$SKETCHYBAR_FG" \
+    label.max_chars=42 \
+    background.drawing=on \
+    background.color="$SKETCHYBAR_SURFACE" \
+    background.border_color="$SKETCHYBAR_ACCENT" \
+    background.border_width=1 \
+    click_script="$HOME/.config/tmux/scripts/tmux-agent-notify.sh clear"
 
 sketchybar --add item clock right \
-           --set clock update_freq=10 icon=  script="$PLUGIN_DIR/clock.sh" \
-           --add item volume right \
-           --set volume script="$PLUGIN_DIR/volume.sh" \
-           --subscribe volume volume_change \
-           --add item battery right \
-           --set battery update_freq=120 script="$PLUGIN_DIR/battery.sh" \
-           --subscribe battery system_woke power_source_change
+  --set clock update_freq=10 icon= icon.color="$SKETCHYBAR_DIM" script="$PLUGIN_DIR/clock.sh" \
+  --add item volume right \
+  --set volume script="$PLUGIN_DIR/volume.sh" \
+  --subscribe volume volume_change \
+  --add item battery right \
+  --set battery update_freq=120 script="$PLUGIN_DIR/battery.sh" \
+  --subscribe battery system_woke power_source_change
 
-##### Force all scripts to run the first time (never do this in a script) #####
 sketchybar --update

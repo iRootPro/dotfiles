@@ -240,7 +240,7 @@ set -g status-style 'bg=$BG,fg=$FG'
 set -g status-left-style 'bg=$BG,fg=$FG'
 set -g status-right-style 'bg=$BG,fg=$FG'
 set -g status-right-length 160
-set -g window-status-current-style 'fg=$ACCENT,bg=$BG,bold'
+set -g window-status-current-style 'fg=$FG,bg=$SURFACE'
 set -g window-status-style 'fg=$FG,bg=$BG'
 set -g @catppuccin_flavor '$catppuccin_flavour'
 set -g @catppuccin_flavour '$catppuccin_flavour'
@@ -248,12 +248,12 @@ set -g @catppuccin_status_background '$BG'
 set -g @fzf-url-fzf-options '-p 60%,30% --prompt="   " --border-label=" Open URL " --color=bg+:$SURFACE,bg:$BG,spinner:$WARN,hl:$ACCENT,fg:$FG,header:$DIM,info:$DIM,pointer:$ACCENT,marker:$SUCCESS,fg+:$FG,prompt:$ACCENT,hl+:$ACCENT,border:$BORDER,label:$ACCENT'
 
 if-shell 'command -v gitmux >/dev/null 2>&1' \\
-  "set -g status-left '#{?client_prefix,#[fg=$BG]#[bg=$WARN]#[bold] PREFIX #[default] ,}#[fg=$ACCENT,bold]#S #[fg=$BORDER]│ #[default]#[fg=$DIM]#(gitmux -timeout 200ms -cfg $STATE_DIR/gitmux.conf) '" \\
-  "set -g status-left '#{?client_prefix,#[fg=$BG]#[bg=$WARN]#[bold] PREFIX #[default] ,}#[fg=$ACCENT,bold]#S #[fg=$BORDER]│ #[default]'"
+  "set -g status-left '#{?client_prefix,#[fg=$BG]#[bg=$WARN]#[bold] PREFIX #[default] ,}#[fg=$FG]#S #[fg=$BORDER]│ #[default]#[fg=$DIM]#(gitmux -timeout 200ms -cfg $STATE_DIR/gitmux.conf) '" \\
+  "set -g status-left '#{?client_prefix,#[fg=$BG]#[bg=$WARN]#[bold] PREFIX #[default] ,}#[fg=$FG]#S #[fg=$BORDER]│ #[default]'"
 
-set -g window-status-current-format '#[fg=$ACCENT,bg=$BG,bold] #I #{?#{automatic-rename},#{?#{&&:#{==:#{pane_current_command},node},#{&&:#{!=:#{pane_title},#{host}},#{!=:#{pane_title},#{host_short}}}},#{pane_title},#W},#W} #[default]'
-set -g window-status-format '#[fg=$DIM] #I #[fg=$FG]#{?#{automatic-rename},#{?#{&&:#{==:#{pane_current_command},node},#{&&:#{!=:#{pane_title},#{host}},#{!=:#{pane_title},#{host_short}}}},#{pane_title},#W},#W} #[default]'
-set -g status-right '#{?@agent_notify_message,#[fg=$BG]#[bg=$ACCENT] agent #[fg=$FG]#[bg=$SURFACE] #{@agent_notify_message} #[default] ,}$continuum_save#[fg=$DIM]theme #[fg=$ACCENT]$THEME_ID #[default]'
+set -g window-status-current-format '#[fg=$FG,bg=$SURFACE] #I #{?#{automatic-rename},#{?#{&&:#{==:#{pane_current_command},node},#{&&:#{!=:#{pane_title},#{host}},#{!=:#{pane_title},#{host_short}}}},#{pane_title},#W},#W} #[default]'
+set -g window-status-format '#[fg=$DIM] #I #{?#{automatic-rename},#{?#{&&:#{==:#{pane_current_command},node},#{&&:#{!=:#{pane_title},#{host}},#{!=:#{pane_title},#{host_short}}}},#{pane_title},#W},#W} #[default]'
+set -g status-right '#{?@agent_notify_message,#[fg=$DIM]agent #[fg=$FG]#{@agent_notify_message} #[default] ,}$continuum_save#[fg=$DIM]theme #[fg=$FG]$THEME_ID #[default]'
 EOF
 }
 
@@ -265,6 +265,28 @@ yabai -m config normal_window_border_color $YABAI_NORMAL
 yabai -m config insert_feedback_color $YABAI_INSERT
 EOF
   chmod +x "$STATE_DIR/yabai.sh"
+}
+
+sketchybar_color() {
+  local color="$1" alpha="${2:-ff}"
+  color="${color#\#}"
+  printf '0x%s%s\n' "$alpha" "$color"
+}
+
+write_sketchybar() {
+  cat >"$STATE_DIR/sketchybar.env" <<EOF
+export SKETCHYBAR_HEIGHT=40
+export SKETCHYBAR_BAR=$(sketchybar_color "$BG" cc)
+export SKETCHYBAR_BG=$(sketchybar_color "$BG")
+export SKETCHYBAR_FG=$(sketchybar_color "$FG")
+export SKETCHYBAR_SURFACE=$(sketchybar_color "$SURFACE")
+export SKETCHYBAR_BORDER=$(sketchybar_color "$BORDER")
+export SKETCHYBAR_DIM=$(sketchybar_color "$DIM")
+export SKETCHYBAR_ACCENT=$(sketchybar_color "$ACCENT")
+export SKETCHYBAR_WARN=$(sketchybar_color "$WARN")
+export SKETCHYBAR_SUCCESS=$(sketchybar_color "$SUCCESS")
+export SKETCHYBAR_ERROR=$(sketchybar_color "$ERROR")
+EOF
 }
 
 write_lofi() {
@@ -387,6 +409,7 @@ generate_theme() {
   write_gitmux
   write_tmux
   write_yabai
+  write_sketchybar
   write_lofi
   write_opencode
   write_opencode_theme
@@ -413,6 +436,10 @@ reload_live() {
 
   if command -v yabai >/dev/null 2>&1; then
     "$STATE_DIR/yabai.sh" >/dev/null 2>&1 || true
+  fi
+
+  if command -v sketchybar >/dev/null 2>&1; then
+    sketchybar --reload >/dev/null 2>&1 || true
   fi
 }
 

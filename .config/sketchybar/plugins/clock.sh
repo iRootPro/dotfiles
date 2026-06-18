@@ -1,8 +1,12 @@
-#!/bin/sh
+#!/usr/bin/env sh
 
-# The $NAME variable is passed from sketchybar and holds the name of
-# the item invoking this script:
-# https://felixkratz.github.io/SketchyBar/config/events#events-and-scripting
+THEME_FILE="${DOTFILES_THEME_DIR:-$HOME/.local/state/dotfiles/theme}/sketchybar.env"
+[ -f "$THEME_FILE" ] && . "$THEME_FILE"
 
-sketchybar --set "$NAME" label="$(date '+%d/%m %H:%M')"
+SKETCHYBAR_DIM="${SKETCHYBAR_DIM:-0xff6c7086}"
+SKETCHYBAR_FG="${SKETCHYBAR_FG:-0xffcdd6f4}"
 
+sketchybar --set "$NAME" \
+  icon.color="$SKETCHYBAR_DIM" \
+  label.color="$SKETCHYBAR_FG" \
+  label="$(date '+%a %d %b %H:%M')"

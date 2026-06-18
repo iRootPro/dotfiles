@@ -3,8 +3,23 @@
 sudo yabai --load-sa
 yabai -m signal --add event=dock_did_restart action="sudo yabai --load-sa"
 
-SPACEBAR_HEIGHT=$(spacebar -m config height)
-yabai -m config external_bar main:$SPACEBAR_HEIGHT:0
+SKETCHYBAR_HEIGHT="${SKETCHYBAR_HEIGHT:-40}"
+yabai -m config external_bar "main:${SKETCHYBAR_HEIGHT}:0"
+
+for label in \
+  sketchybar_space_changed \
+  sketchybar_window_created \
+  sketchybar_window_destroyed \
+  sketchybar_window_moved \
+  sketchybar_window_focused; do
+  yabai -m signal --remove "$label" 2>/dev/null || true
+done
+
+yabai -m signal --add label=sketchybar_space_changed event=space_changed action="sketchybar --trigger yabai_space_update"
+yabai -m signal --add label=sketchybar_window_created event=window_created action="sketchybar --trigger yabai_space_update"
+yabai -m signal --add label=sketchybar_window_destroyed event=window_destroyed action="sketchybar --trigger yabai_space_update"
+yabai -m signal --add label=sketchybar_window_moved event=window_moved action="sketchybar --trigger yabai_space_update"
+yabai -m signal --add label=sketchybar_window_focused event=window_focused action="sketchybar --trigger yabai_space_update"
 
 # global settings
 yabai -m config mouse_follows_focus off

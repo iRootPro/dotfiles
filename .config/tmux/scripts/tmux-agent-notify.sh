@@ -10,13 +10,25 @@ popup_width="${DOTFILES_AGENT_NOTIFY_POPUP_WIDTH:-44}"
 popup_height="${DOTFILES_AGENT_NOTIFY_POPUP_HEIGHT:-7}"
 popup_x="${DOTFILES_AGENT_NOTIFY_POPUP_X:-R}"
 popup_y="${DOTFILES_AGENT_NOTIFY_POPUP_Y:-1}"
+theme_file="${DOTFILES_THEME_DIR:-$HOME/.local/state/dotfiles/theme}/sketchybar.env"
+[ -f "$theme_file" ] && . "$theme_file"
+
+SKETCHYBAR_BG="${SKETCHYBAR_BG:-0xff1e1e2e}"
+SKETCHYBAR_FG="${SKETCHYBAR_FG:-0xffcdd6f4}"
+SKETCHYBAR_SURFACE="${SKETCHYBAR_SURFACE:-0xff313244}"
+SKETCHYBAR_ACCENT="${SKETCHYBAR_ACCENT:-0xffcba6f7}"
+SKETCHYBAR_WARN="${SKETCHYBAR_WARN:-0xfff9e2af}"
+SKETCHYBAR_SUCCESS="${SKETCHYBAR_SUCCESS:-0xffa6e3a1}"
 
 [ "${DOTFILES_AGENT_NOTIFY:-1}" != "0" ] || exit 0
 
 clear_notification() {
-  tmux set-option -gq @agent_notify_message '' >/dev/null
-  tmux set-option -gq @agent_notify_at '' >/dev/null
-  tmux set-option -gq @agent_notify_kind '' >/dev/null
+  tmux set-option -gq @agent_notify_message '' >/dev/null 2>&1 || true
+  tmux set-option -gq @agent_notify_at '' >/dev/null 2>&1 || true
+  tmux set-option -gq @agent_notify_kind '' >/dev/null 2>&1 || true
+  if command -v sketchybar >/dev/null 2>&1; then
+    sketchybar --set agent_notify drawing=off label='' >/dev/null 2>&1 || true
+  fi
 }
 
 if [ "$mode" = "clear" ]; then
@@ -37,6 +49,23 @@ now="$(date +%s)-$$-${RANDOM:-0}"
 tmux set-option -gq @agent_notify_message "$message" >/dev/null
 tmux set-option -gq @agent_notify_at "$now" >/dev/null
 tmux set-option -gq @agent_notify_kind "$mode" >/dev/null
+
+if command -v sketchybar >/dev/null 2>&1; then
+  case "$mode" in
+    waiting) border="$SKETCHYBAR_WARN" ;;
+    done) border="$SKETCHYBAR_SUCCESS" ;;
+    *) border="$SKETCHYBAR_ACCENT" ;;
+  esac
+  sketchybar --set agent_notify \
+    drawing=on \
+    icon="$kind" \
+    icon.color="$border" \
+    label="${detail:-$title}" \
+    label.color="$SKETCHYBAR_FG" \
+    background.color="$SKETCHYBAR_SURFACE" \
+    background.border_color="$border" \
+    >/dev/null 2>&1 || true
+fi
 
 seen_ttys=$'\n'
 while IFS='|' read -r client tty; do
