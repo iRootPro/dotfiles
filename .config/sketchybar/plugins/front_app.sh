@@ -3,7 +3,7 @@
 THEME_FILE="${DOTFILES_THEME_DIR:-$HOME/.local/state/dotfiles/theme}/sketchybar.env"
 [ -f "$THEME_FILE" ] && . "$THEME_FILE"
 
-SKETCHYBAR_DIM="${SKETCHYBAR_DIM:-0xff6c7086}"
+SKETCHYBAR_DIM="0xff8a8a8a"
 SKETCHYBAR_ACCENT="${SKETCHYBAR_ACCENT:-0xffcba6f7}"
 
 app="${INFO:-}"
@@ -19,11 +19,7 @@ fi
 
 [ -n "$app" ] || app="${INFO:-App}"
 
-if [ -n "$title" ] && [ "$title" != "$app" ]; then
-  label="$app · $title"
-else
-  label="$app"
-fi
+label="$app"
 
 case "$app" in
   kitty|Alacritty|Terminal|iTerm2) icon="" ;;

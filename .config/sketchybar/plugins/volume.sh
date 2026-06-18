@@ -3,8 +3,8 @@
 THEME_FILE="${DOTFILES_THEME_DIR:-$HOME/.local/state/dotfiles/theme}/sketchybar.env"
 [ -f "$THEME_FILE" ] && . "$THEME_FILE"
 
-SKETCHYBAR_DIM="${SKETCHYBAR_DIM:-0xff6c7086}"
-SKETCHYBAR_FG="${SKETCHYBAR_FG:-0xffcdd6f4}"
+SKETCHYBAR_DIM="0xff8a8a8a"
+SKETCHYBAR_FG="0xffe7e7e7"
 
 VOLUME="${INFO:-}"
 [ -n "$VOLUME" ] || VOLUME="$(osascript -e 'output volume of (get volume settings)' 2>/dev/null || printf '0')"

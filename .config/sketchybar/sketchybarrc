@@ -4,41 +4,41 @@ PLUGIN_DIR="$CONFIG_DIR/plugins"
 THEME_FILE="${DOTFILES_THEME_DIR:-$HOME/.local/state/dotfiles/theme}/sketchybar.env"
 [ -f "$THEME_FILE" ] && . "$THEME_FILE"
 
-SKETCHYBAR_BAR="${SKETCHYBAR_BAR:-0xcc1e1e2e}"
-SKETCHYBAR_BG="${SKETCHYBAR_BG:-0xff1e1e2e}"
-SKETCHYBAR_FG="${SKETCHYBAR_FG:-0xffcdd6f4}"
-SKETCHYBAR_SURFACE="${SKETCHYBAR_SURFACE:-0xff313244}"
-SKETCHYBAR_BORDER="${SKETCHYBAR_BORDER:-0xff45475a}"
-SKETCHYBAR_DIM="${SKETCHYBAR_DIM:-0xff6c7086}"
+SKETCHYBAR_BAR="0xff000000"
+SKETCHYBAR_BG="0xff000000"
+SKETCHYBAR_FG="0xffe7e7e7"
+SKETCHYBAR_SURFACE="0xff171717"
+SKETCHYBAR_BORDER="0xff2a2a2a"
+SKETCHYBAR_DIM="0xff8a8a8a"
 SKETCHYBAR_ACCENT="${SKETCHYBAR_ACCENT:-0xffcba6f7}"
 SKETCHYBAR_WARN="${SKETCHYBAR_WARN:-0xfff9e2af}"
 SKETCHYBAR_SUCCESS="${SKETCHYBAR_SUCCESS:-0xffa6e3a1}"
 SKETCHYBAR_ERROR="${SKETCHYBAR_ERROR:-0xfff38ba8}"
 
-BAR_HEIGHT="${SKETCHYBAR_HEIGHT:-40}"
+BAR_HEIGHT="${SKETCHYBAR_HEIGHT:-34}"
 FONT="MesloLGLDZ Nerd Font Mono"
 
 sketchybar --bar \
   position=top \
   height="$BAR_HEIGHT" \
-  blur_radius=24 \
+  blur_radius=0 \
   color="$SKETCHYBAR_BAR" \
-  padding_left=12 \
+  padding_left=10 \
   padding_right=12
 
 default=(
-  padding_left=3
-  padding_right=3
+  padding_left=2
+  padding_right=2
   icon.font="$FONT:Bold:14.0"
-  label.font="$FONT:Bold:12.0"
+  label.font="$FONT:Bold:13.0"
   icon.color="$SKETCHYBAR_FG"
   label.color="$SKETCHYBAR_FG"
   icon.padding_left=6
   icon.padding_right=5
   label.padding_left=3
-  label.padding_right=7
-  background.height=26
-  background.corner_radius=8
+  label.padding_right=8
+  background.height=24
+  background.corner_radius=7
 )
 sketchybar --default "${default[@]}"
 
@@ -59,7 +59,7 @@ for sid in "${spaces[@]}"; do
     icon.font="$FONT:Bold:13.0"
     icon.padding_left=8
     icon.padding_right=8
-    label.font="$FONT:Bold:11.0"
+    label.font="$FONT:Bold:10.0"
     label.drawing=off
     background.drawing=off
     background.color="$SKETCHYBAR_SURFACE"
@@ -73,13 +73,12 @@ for sid in "${spaces[@]}"; do
     --subscribe space."$sid" space_change yabai_space_update
 done
 
-sketchybar --add item chevron left \
-  --set chevron icon= icon.color="$SKETCHYBAR_DIM" label.drawing=off \
-  --add item front_app left \
+sketchybar --add item front_app left \
   --set front_app \
     icon= \
     icon.color="$SKETCHYBAR_DIM" \
-    label.max_chars=64 \
+    label.max_chars=18 \
+    background.drawing=off \
     script="$PLUGIN_DIR/front_app.sh" \
   --subscribe front_app front_app_switched space_change yabai_space_update
 
@@ -97,12 +96,12 @@ sketchybar --add item agent_notify right \
     click_script="$HOME/.config/tmux/scripts/tmux-agent-notify.sh clear"
 
 sketchybar --add item clock right \
-  --set clock update_freq=10 icon= icon.color="$SKETCHYBAR_DIM" script="$PLUGIN_DIR/clock.sh" \
+  --set clock update_freq=10 icon= icon.color="$SKETCHYBAR_DIM" label.font="$FONT:Bold:13.0" script="$PLUGIN_DIR/clock.sh" \
   --add item volume right \
-  --set volume script="$PLUGIN_DIR/volume.sh" \
+  --set volume label.font="$FONT:Bold:13.0" script="$PLUGIN_DIR/volume.sh" \
   --subscribe volume volume_change \
   --add item battery right \
-  --set battery update_freq=120 script="$PLUGIN_DIR/battery.sh" \
+  --set battery update_freq=120 label.font="$FONT:Bold:13.0" script="$PLUGIN_DIR/battery.sh" \
   --subscribe battery system_woke power_source_change
 
 sketchybar --update

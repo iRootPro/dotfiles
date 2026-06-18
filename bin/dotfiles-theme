@@ -275,13 +275,13 @@ sketchybar_color() {
 
 write_sketchybar() {
   cat >"$STATE_DIR/sketchybar.env" <<EOF
-export SKETCHYBAR_HEIGHT=40
-export SKETCHYBAR_BAR=$(sketchybar_color "$BG" cc)
-export SKETCHYBAR_BG=$(sketchybar_color "$BG")
-export SKETCHYBAR_FG=$(sketchybar_color "$FG")
-export SKETCHYBAR_SURFACE=$(sketchybar_color "$SURFACE")
-export SKETCHYBAR_BORDER=$(sketchybar_color "$BORDER")
-export SKETCHYBAR_DIM=$(sketchybar_color "$DIM")
+export SKETCHYBAR_HEIGHT=34
+export SKETCHYBAR_BAR=0xff000000
+export SKETCHYBAR_BG=0xff000000
+export SKETCHYBAR_FG=0xffe7e7e7
+export SKETCHYBAR_SURFACE=0xff171717
+export SKETCHYBAR_BORDER=0xff2a2a2a
+export SKETCHYBAR_DIM=0xff8a8a8a
 export SKETCHYBAR_ACCENT=$(sketchybar_color "$ACCENT")
 export SKETCHYBAR_WARN=$(sketchybar_color "$WARN")
 export SKETCHYBAR_SUCCESS=$(sketchybar_color "$SUCCESS")
