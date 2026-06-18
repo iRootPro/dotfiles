@@ -20,6 +20,7 @@ graphify-skill	file	.config/opencode/skills/graphify/SKILL.md	Global graphify sk
 pi	doc	pi.md	Pi coding agent runbook
 pi-agent	dir	pi/agent	Non-secret Pi agent assets
 readme	doc	README.md	Repository overview
+sketchybar	doc	docs/sketchybar.md	SketchyBar status line and agent notifications
 starship	file	.config/starship/starship.toml	Starship prompt config
 tmux	file	.config/tmux/tmux.conf	Tmux config and keybindings
 tmux-scripts	dir	.config/tmux/scripts	Tmux helper scripts
