@@ -67,6 +67,11 @@ move_current_window() {
     fi
   fi
 
+  tmux move-window -r -t "$target_session_id" 2>/dev/null || true
+  if tmux has-session -t "$current_session_id" 2>/dev/null; then
+    tmux move-window -r -t "$current_session_id" 2>/dev/null || true
+  fi
+
   tmux switch-client -t "$target_session_id" 2>/dev/null || true
   tmux select-window -t "$current_window_id" 2>/dev/null || true
   tmux display-message "moved window to $target_name"

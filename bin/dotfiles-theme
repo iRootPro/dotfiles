@@ -247,9 +247,7 @@ set -g @catppuccin_flavour '$catppuccin_flavour'
 set -g @catppuccin_status_background '$BG'
 set -g @fzf-url-fzf-options '-p 60%,30% --prompt="   " --border-label=" Open URL " --color=bg+:$SURFACE,bg:$BG,spinner:$WARN,hl:$ACCENT,fg:$FG,header:$DIM,info:$DIM,pointer:$ACCENT,marker:$SUCCESS,fg+:$FG,prompt:$ACCENT,hl+:$ACCENT,border:$BORDER,label:$ACCENT'
 
-if-shell 'command -v gitmux >/dev/null 2>&1' \\
-  "set -g status-left '#{?client_prefix,#[fg=$BG]#[bg=$WARN]#[bold] PREFIX #[default] ,}#[fg=$FG]#S #[fg=$BORDER]│ #[default]#[fg=$DIM]#(gitmux -timeout 200ms -cfg $STATE_DIR/gitmux.conf) '" \\
-  "set -g status-left '#{?client_prefix,#[fg=$BG]#[bg=$WARN]#[bold] PREFIX #[default] ,}#[fg=$FG]#S #[fg=$BORDER]│ #[default]'"
+set -g status-left '#{?client_prefix,#[fg=$BG]#[bg=$WARN]#[bold] PREFIX #[default] ,}#[fg=$FG]#S #[fg=$BORDER]│ #[default]'
 
 set -g window-status-current-format '#[fg=$FG,bg=$SURFACE] #I #{?#{automatic-rename},#{?#{&&:#{==:#{pane_current_command},node},#{&&:#{!=:#{pane_title},#{host}},#{!=:#{pane_title},#{host_short}}}},#{pane_title},#W},#W} #[default]'
 set -g window-status-format '#[fg=$DIM] #I #{?#{automatic-rename},#{?#{&&:#{==:#{pane_current_command},node},#{&&:#{!=:#{pane_title},#{host}},#{!=:#{pane_title},#{host_short}}}},#{pane_title},#W},#W} #[default]'
