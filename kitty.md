@@ -17,6 +17,7 @@ Kitty используется как быстрый терминал, а окн
 | `Cmd+O` | Выбор tmux/sesh-сессии |
 | `Cmd+P` | Выбор tmux-окна |
 | `Cmd+Shift+P` | Command palette: список tmux/dotfiles/opencode действий |
+| `Cmd+/` | Searchable hotkey overlay |
 | `Cmd+Y` | Запустить opencode-сессию для текущей директории |
 | `Cmd+U` | Список opencode-сессий |
 | `Cmd+1-9` | Перейти на tmux-окно по номеру |

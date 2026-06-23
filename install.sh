@@ -208,6 +208,9 @@ link_configs() {
   if [ -x "$DOTFILES/bin/dotfiles" ]; then
     link "$DOTFILES/bin/dotfiles" "$HOME/.local/bin/dotfiles"
   fi
+  if [ -x "$DOTFILES/bin/dotfiles-qutebrowser-sidecar" ]; then
+    link "$DOTFILES/bin/dotfiles-qutebrowser-sidecar" "$HOME/.local/bin/dotfiles-qutebrowser-sidecar"
+  fi
 
   # gitconfig из шаблона (не перезаписывает существующий)
   if [ ! -f "$HOME/.gitconfig" ]; then
@@ -219,6 +222,8 @@ link_configs() {
 
   # macOS-only
   if [ "$OS" = "Darwin" ]; then
+    mkdir -p "$HOME/.qutebrowser"
+    link "$DOTFILES/.config/qutebrowser/config.py" "$HOME/.qutebrowser/config.py"
     link "$DOTFILES/.skhdrc" "$HOME/.skhdrc"
     link "$DOTFILES/.yabairc" "$HOME/.yabairc"
   fi

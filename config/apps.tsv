@@ -20,4 +20,5 @@ zoxide	shell	core	brew	zoxide	zoxide	zoxide	zoxide	zoxide	Smarter cd command
 zsh-autosuggestions	shell	optional	brew	zsh-autosuggestions	-	zsh-autosuggestions	zsh-autosuggestions	zsh-autosuggestions	Zsh autosuggestions plugin
 zsh-syntax-highlighting	shell	optional	brew	zsh-syntax-highlighting	-	zsh-syntax-highlighting	zsh-syntax-highlighting	zsh-syntax-highlighting	Zsh syntax highlighting plugin
 kitty	terminal	core	cask	kitty	kitty	kitty	kitty	kitty	GPU terminal emulator
+qutebrowser	browser	optional	cask	qutebrowser	qutebrowser	-	-	-	Keyboard-driven minimal browser
 font-meslo-lg-nerd-font	font	core	cask	font-meslo-lg-nerd-font	-	-	-	-	Meslo Nerd Font for terminal icons

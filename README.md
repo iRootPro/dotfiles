@@ -173,6 +173,7 @@ git diff --cached --check
 - [Neovim](nvim.md) — плагины, LSP, DAP, хоткеи
 - [Fish](fish.md) — основной shell, aliases/functions, daily commands
 - [Zsh](zsh.md) — промпт, плагины, алиасы, CLI-утилиты
+- [Hotkeys](docs/hotkeys.md) — короткая шпаргалка по клавишам
 - [Kitty](kitty.md) — хоткеи, настройки терминала
 - [Pi](pi.md) — Pi coding agent setup, skills/extensions, restore flow
 - [SketchyBar](docs/sketchybar.md) — status line, agent notifications, reload flow

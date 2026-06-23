@@ -73,3 +73,8 @@ alt + shift - z : yabai -m query --windows | jq '.[] | select(.app=="kitty").id'
 alt + shift - m : yabai -m query --windows | jq '.[] | select(.app=="Mail").id' | xargs yabai -m window --focus
 alt + shift - w : yabai -m query --windows | jq '.[] | select(.app=="WhatsApp").id' | xargs yabai -m window --focus
 alt + shift - b : yabai -m query --windows | jq '.[] | select(.app=="Arc").id' | xargs yabai -m window --focus
+alt - b : "$HOME/.local/bin/dotfiles-qutebrowser-sidecar"
+alt + shift - r : "$HOME/.local/bin/dotfiles-qutebrowser-sidecar"
+alt + shift - 0x21 : "$HOME/.local/bin/dotfiles-qutebrowser-sidecar" --browser-narrower
+alt + shift - 0x1E : "$HOME/.local/bin/dotfiles-qutebrowser-sidecar" --browser-wider
+alt + shift - 0x2A : "$HOME/.local/bin/dotfiles-qutebrowser-sidecar" --reset

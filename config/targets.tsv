@@ -17,8 +17,11 @@ opencode	file	.config/opencode/opencode.jsonc	Opencode config
 opencode-project	file	.opencode/opencode.json	Project opencode config
 opencode-graphify-plugin	file	.opencode/plugins/graphify.js	Project graphify opencode plugin
 graphify-skill	file	.config/opencode/skills/graphify/SKILL.md	Global graphify skill body
+hotkeys	doc	docs/hotkeys.md	Practical hotkey cheat sheet
+hotkeys-catalog	file	config/hotkeys.tsv	Structured hotkey catalog for searchable overlay
 pi	doc	pi.md	Pi coding agent runbook
 pi-agent	dir	pi/agent	Non-secret Pi agent assets
+qutebrowser	file	.config/qutebrowser/config.py	Minimal sidecar browser config
 readme	doc	README.md	Repository overview
 sketchybar	doc	docs/sketchybar.md	SketchyBar status line and agent notifications
 starship	file	.config/starship/starship.toml	Starship prompt config

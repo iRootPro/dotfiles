@@ -11,7 +11,8 @@ for label in \
   sketchybar_window_created \
   sketchybar_window_destroyed \
   sketchybar_window_moved \
-  sketchybar_window_focused; do
+  sketchybar_window_focused \
+  qutebrowser_sidecar_destroyed; do
   yabai -m signal --remove "$label" 2>/dev/null || true
 done
 
@@ -20,6 +21,7 @@ yabai -m signal --add label=sketchybar_window_created event=window_created actio
 yabai -m signal --add label=sketchybar_window_destroyed event=window_destroyed action="sketchybar --trigger yabai_space_update"
 yabai -m signal --add label=sketchybar_window_moved event=window_moved action="sketchybar --trigger yabai_space_update"
 yabai -m signal --add label=sketchybar_window_focused event=window_focused action="sketchybar --trigger yabai_space_update"
+yabai -m signal --add label=qutebrowser_sidecar_destroyed event=window_destroyed app="^qutebrowser$" action="$HOME/.local/bin/dotfiles-qutebrowser-sidecar --restore"
 
 # global settings
 yabai -m config mouse_follows_focus off

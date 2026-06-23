@@ -19,8 +19,9 @@ Inside the palette:
 
 ## Action Groups
 
-- Base tmux actions: sessions, windows, splits, rename, smart close, lazygit,
-  opencode launch/list.
+- Base tmux actions: sessions, windows, move window to session, splits,
+  rename, smart close, lazygit, hotkeys overlay, opencode launch/list,
+  qutebrowser sidecar open/resize.
 - `dot:*` actions: run `dotfiles` commands in a popup with log capture.
 - `open:*` actions: open repo files/docs in a new tmux window using
   `dotfiles open`.
@@ -31,11 +32,13 @@ commands use popups so their output is captured in a log.
 ## Useful Searches
 
 - `doctor` - health checks and compact summary
+- `hotkeys` - practical keyboard shortcut cheat sheet and searchable overlay
 - `update` - update modes for packages/plugins/tools
 - `cleanup` - audit-only cleanup suggestions
 - `graphify` - graphify skill and opencode plugin files
 - `opencode` - opencode launch/list/config targets
 - `pi` - Pi status and runbook
+- `browser` - qutebrowser sidecar focus toggle, URL prompt, wider/narrower/reset
 
 ## Add Actions
 

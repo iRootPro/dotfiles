@@ -96,6 +96,7 @@ check_required_commands() {
     check_command "$cmd"
   done
   check_optional_command kitty
+  check_optional_command qutebrowser
   check_optional_command gitmux
   check_optional_command lazygit
   check_optional_command btop
@@ -246,6 +247,7 @@ check_symlinks() {
   check_link "$ROOT/.tmux.conf" "$HOME/.tmux.conf"
 
   if [ "$OS" = "Darwin" ]; then
+    check_link "$ROOT/.config/qutebrowser/config.py" "$HOME/.qutebrowser/config.py"
     check_link "$ROOT/.skhdrc" "$HOME/.skhdrc"
     check_link "$ROOT/.yabairc" "$HOME/.yabairc"
   fi

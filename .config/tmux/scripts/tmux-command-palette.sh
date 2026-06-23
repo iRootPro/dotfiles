@@ -140,6 +140,11 @@ preview_action() {
     new-window)
       printf 'Create a new tmux window in the current pane directory.\n'
       ;;
+    move-window-session)
+      printf 'Move the current tmux window to another tmux session and follow it.\n'
+      printf 'This moves a tmux window, not a macOS/yabai window or qutebrowser.\n'
+      printf 'The target session is selected with fzf.\n'
+      ;;
     smart-close)
       printf 'Close pane, window, or session safely.\n'
       printf 'Script: ~/.config/tmux/scripts/tmux-smart-close.sh\n'
@@ -150,6 +155,13 @@ preview_action() {
     split-right)
       printf 'Create a vertical split on the right in the current pane directory.\n'
       ;;
+    hotkeys-overlay)
+      printf 'Open searchable hotkey reference overlay.\n'
+      printf 'Search by key, group, title, or description.\n'
+      printf 'Enter only closes the overlay; it does not execute hotkeys.\n'
+      printf 'Hotkey: Cmd+/\n'
+      printf 'Tmux: prefix /\n'
+      ;;
     opencode-launch)
       printf 'Start an opencode session for the current pane directory.\n'
       ;;
@@ -158,6 +170,28 @@ preview_action() {
       ;;
     lazygit)
       printf 'Open lazygit in a new tmux window named git.\n'
+      ;;
+    browser-open)
+      printf 'Open qutebrowser as a right-side yabai sidecar, or toggle focus with the terminal.\n'
+      printf 'Hotkey: Alt+B\n'
+      printf 'Fallback: Alt+Shift+R\n'
+      printf 'Command: ~/.local/bin/dotfiles-qutebrowser-sidecar\n'
+      ;;
+    browser-url)
+      printf 'Prompt for a URL and open it in the qutebrowser sidecar.\n'
+      printf 'Inside qutebrowser, you can also press o, type a URL, then Enter.\n'
+      ;;
+    browser-wider)
+      printf 'Give more horizontal space to qutebrowser.\n'
+      printf 'Hotkey: Alt+Shift+]\n'
+      ;;
+    browser-narrower)
+      printf 'Give more horizontal space back to the terminal side.\n'
+      printf 'Hotkey: Alt+Shift+[\n'
+      ;;
+    browser-reset)
+      printf 'Reset sidecar split to the default terminal/browser ratio.\n'
+      printf 'Hotkey: Alt+Shift+\\\n'
       ;;
     rename-window)
       printf 'Prompt for the current tmux window name.\n'
@@ -230,12 +264,19 @@ run_action() {
     windows) "$HOME/.config/tmux/scripts/tmux-window-picker.sh" || true ;;
     new-session) tmux command-prompt -I "$(basename "$path")" -p 'New session' "run-shell \"$HOME/.config/tmux/scripts/tmux-new-session.sh \\\"%%\\\" \\\"#{pane_current_path}\\\"\"" || true ;;
     new-window) tmux new-window -c "$path" || true ;;
+    move-window-session) "$HOME/.config/tmux/scripts/tmux-move-window-to-session.sh" || true ;;
     smart-close) "$HOME/.config/tmux/scripts/tmux-smart-close.sh" || true ;;
     split-down) tmux split-window -c "$path" || true ;;
     split-right) tmux split-window -h -c "$path" || true ;;
+    hotkeys-overlay) "$HOME/.config/tmux/scripts/tmux-hotkeys-palette.sh" || true ;;
     opencode-launch) "$HOME/.config/tmux/scripts/tmux-opencode-session-manager.sh" launch "$path" "$window_id" || true ;;
     opencode-list) "$HOME/.config/tmux/scripts/tmux-opencode-session-manager.sh" list || true ;;
     lazygit) tmux new-window -n git -c "$path" lazygit || true ;;
+    browser-open) "$HOME/.local/bin/dotfiles-qutebrowser-sidecar" || true ;;
+    browser-url) tmux command-prompt -p 'Browser URL' "run-shell '$HOME/.local/bin/dotfiles-qutebrowser-sidecar \"%%\"'" || true ;;
+    browser-wider) "$HOME/.local/bin/dotfiles-qutebrowser-sidecar" --browser-wider || true ;;
+    browser-narrower) "$HOME/.local/bin/dotfiles-qutebrowser-sidecar" --browser-narrower || true ;;
+    browser-reset) "$HOME/.local/bin/dotfiles-qutebrowser-sidecar" --reset || true ;;
     rename-window) tmux command-prompt -I '#W' "rename-window '%%'" || true ;;
     rename-session) tmux command-prompt -I '#S' "rename-session '%%'" || true ;;
     dot:*)

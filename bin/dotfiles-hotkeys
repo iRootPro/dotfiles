@@ -1,0 +1,135 @@
+#!/usr/bin/env bash
+# dotfiles:summary=Show searchable hotkey catalog
+# dotfiles:args=[--json|--markdown|--check]
+# dotfiles:examples=dotfiles hotkeys | dotfiles hotkeys --json | dotfiles hotkeys --check
+
+set -euo pipefail
+
+SOURCE="$(realpath "${BASH_SOURCE[0]}")"
+ROOT="$(cd "$(dirname "$SOURCE")/.." && pwd)"
+HOTKEYS="$ROOT/config/hotkeys.tsv"
+SEP=$'\034'
+
+usage() {
+  cat <<'EOF'
+Usage: dotfiles hotkeys [--json|--markdown|--check]
+
+Show the curated keyboard shortcut catalog.
+
+Options:
+  --json      Emit machine-readable JSON (requires jq)
+  --markdown  Emit a Markdown table
+  --check     Validate hotkey catalog rows
+EOF
+}
+
+records() {
+  local key group title description when related
+
+  [ -f "$HOTKEYS" ] || return 0
+  while IFS=$'\t' read -r key group title description when related; do
+    [ -n "${key:-}" ] || continue
+    [[ "$key" == \#* ]] && continue
+    printf '%s%s%s%s%s%s%s%s%s%s%s\n' \
+      "$key" "$SEP" "$group" "$SEP" "$title" "$SEP" "$description" "$SEP" "$when" "$SEP" "${related:-}"
+  done <"$HOTKEYS"
+}
+
+show_table() {
+  local key group title description when related
+
+  printf '%-18s  %-12s  %-24s  %s\n' 'Key' 'Group' 'Title' 'Description'
+  printf '%-18s  %-12s  %-24s  %s\n' '---' '-----' '-----' '-----------'
+  while IFS="$SEP" read -r key group title description when related; do
+    [ -n "${key:-}" ] || continue
+    printf '%-18s  %-12s  %-24s  %s\n' "$key" "$group" "$title" "$description"
+  done < <(records)
+}
+
+show_markdown() {
+  local key group title description when related
+
+  echo '| Key | Group | Title | Description | When | Related |'
+  echo '| --- | --- | --- | --- | --- | --- |'
+  while IFS="$SEP" read -r key group title description when related; do
+    [ -n "${key:-}" ] || continue
+    printf '| `%s` | `%s` | %s | %s | %s | %s |\n' \
+      "${key//|/\\|}" "${group//|/\\|}" "${title//|/\\|}" "${description//|/\\|}" "${when//|/\\|}" "${related//|/\\|}"
+  done < <(records)
+}
+
+show_json() {
+  if ! command -v jq >/dev/null 2>&1; then
+    echo "jq not found; cannot emit JSON" >&2
+    return 1
+  fi
+
+  records | jq -Rn '
+    [inputs | split("\u001c") | {
+      key: .[0],
+      group: .[1],
+      title: .[2],
+      description: .[3],
+      when: .[4],
+      related: (.[5] // "")
+    }] | {ok: true, hotkeys: .}'
+}
+
+check_hotkeys() {
+  local failures=0 key group title description when related row=0 dup
+
+  if [ ! -f "$HOTKEYS" ]; then
+    echo "Missing hotkey catalog: $HOTKEYS" >&2
+    return 1
+  fi
+
+  while IFS=$'\t' read -r key group title description when related; do
+    row=$((row + 1))
+    [ -n "${key:-}" ] || continue
+    [[ "$key" == \#* ]] && continue
+    if [ -z "${group:-}" ] || [ -z "${title:-}" ] || [ -z "${description:-}" ] || [ -z "${when:-}" ]; then
+      echo "Invalid hotkey row $row: missing required fields" >&2
+      failures=$((failures + 1))
+    fi
+  done <"$HOTKEYS"
+
+  dup="$(records | cut -d "$SEP" -f1,2 | sort | uniq -d)"
+  if [ -n "$dup" ]; then
+    while IFS= read -r value; do
+      [ -n "$value" ] || continue
+      echo "Duplicate hotkey/group: $value" >&2
+      failures=$((failures + 1))
+    done <<<"$dup"
+  fi
+
+  if [ "$failures" -gt 0 ]; then
+    echo "Hotkeys check failed ($failures issues)" >&2
+    return 1
+  fi
+
+  echo "Hotkeys check passed"
+}
+
+main() {
+  local mode="table"
+
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --json) mode="json" ;;
+      --markdown) mode="markdown" ;;
+      --check) mode="check" ;;
+      -h|--help) usage; return 0 ;;
+      *) echo "Unknown option for dotfiles hotkeys: $1" >&2; usage >&2; return 2 ;;
+    esac
+    shift
+  done
+
+  case "$mode" in
+    json) show_json ;;
+    markdown) show_markdown ;;
+    check) check_hotkeys ;;
+    *) show_table ;;
+  esac
+}
+
+main "$@"

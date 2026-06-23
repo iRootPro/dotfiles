@@ -1,0 +1,212 @@
+#!/usr/bin/env bash
+# dotfiles:summary=Open or focus qutebrowser as a yabai sidecar
+# dotfiles:examples=dotfiles-qutebrowser-sidecar | dotfiles-qutebrowser-sidecar https://example.com
+
+set -euo pipefail
+
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/qutebrowser-sidecar"
+grid_cols=24
+default_anchor_cols=15
+min_anchor_cols=10
+max_anchor_cols=20
+
+clamp_anchor_cols() {
+  local cols="$1"
+
+  if [ "$cols" -lt "$min_anchor_cols" ]; then
+    cols="$min_anchor_cols"
+  elif [ "$cols" -gt "$max_anchor_cols" ]; then
+    cols="$max_anchor_cols"
+  fi
+
+  printf '%s\n' "$cols"
+}
+
+get_anchor_cols() {
+  local space="$1"
+  local cols
+
+  cols="$(cat "$state_dir/space-$space.cols" 2>/dev/null || true)"
+  case "$cols" in
+    ''|*[!0-9]*) cols="$default_anchor_cols" ;;
+  esac
+
+  clamp_anchor_cols "$cols"
+}
+
+set_anchor_cols() {
+  local space="$1"
+  local cols="$2"
+
+  mkdir -p "$state_dir"
+  clamp_anchor_cols "$cols" >"$state_dir/space-$space.cols"
+}
+
+restore_closed_sidecars() {
+  local windows state_file target anchor space
+
+  [ -d "$state_dir" ] || exit 0
+  windows="$(yabai -m query --windows)"
+
+  for state_file in "$state_dir"/*; do
+    [ -e "$state_file" ] || continue
+    target="$(basename "$state_file")"
+    case "$target" in
+      *[!0-9]*) continue ;;
+    esac
+
+    if printf '%s\n' "$windows" | jq -e --argjson target "$target" 'any(.[]; .id == $target)' >/dev/null; then
+      continue
+    fi
+
+    read -r anchor space <"$state_file" || true
+    rm -f "$state_file"
+
+    [ -n "${anchor:-}" ] || continue
+    [ -n "${space:-}" ] || continue
+
+    if ! printf '%s\n' "$windows" | jq -e --argjson anchor "$anchor" 'any(.[]; .id == $anchor)' >/dev/null; then
+      continue
+    fi
+
+    if printf '%s\n' "$windows" | jq -e --argjson space "$space" 'any(.[]; (.app | test("^qutebrowser$"; "i")) and .space == $space)' >/dev/null; then
+      continue
+    fi
+
+    yabai -m window "$anchor" --grid 24:24:0:0:24:24 >/dev/null 2>&1 || true
+  done
+}
+
+if [ "${1:-}" = "--restore" ]; then
+  if command -v yabai >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
+    restore_closed_sidecars
+  fi
+  exit 0
+fi
+
+url="${1:-}"
+
+arrange_sidecar() {
+  local anchor="$1"
+  local target="$2"
+  local anchor_cols browser_cols space_type space
+
+  [ -n "$anchor" ] || return 0
+  [ -n "$target" ] || return 0
+  [ "$anchor" != "$target" ] || return 0
+
+  space="$(yabai -m query --windows --window "$target" | jq -r '.space')"
+  space_type="$(yabai -m query --spaces --space "$space" | jq -r '.type')"
+  anchor_cols="$(get_anchor_cols "$space")"
+  browser_cols="$((grid_cols - anchor_cols))"
+
+  mkdir -p "$state_dir"
+  printf '%s %s\n' "$anchor" "$space" >"$state_dir/$target"
+
+  if [ "$space_type" = "float" ]; then
+    yabai -m window "$anchor" --grid "$grid_cols:24:0:0:$anchor_cols:24" >/dev/null 2>&1 || true
+    yabai -m window "$target" --grid "$grid_cols:24:$anchor_cols:0:$browser_cols:24" >/dev/null 2>&1 || true
+  else
+    yabai -m window "$target" --insert east >/dev/null 2>&1 || true
+  fi
+}
+
+resize_sidecar() {
+  local mode="$1"
+  local current_space target anchor cols focused
+
+  current_space="$(yabai -m query --spaces --space | jq -r '.index')"
+  target="$(yabai -m query --windows --space "$current_space" | jq -r '[.[] | select(.app | test("^qutebrowser$"; "i")) | .id] | last // empty')"
+  [ -n "$target" ] || exit 0
+
+  read -r anchor _ <"$state_dir/$target" 2>/dev/null || true
+  if [ -z "${anchor:-}" ] || ! yabai -m query --windows --window "$anchor" >/dev/null 2>&1; then
+    anchor="$(yabai -m query --windows --space "$current_space" | jq -r '[.[] | select(.app=="kitty") | .id] | last // empty')"
+  fi
+  [ -n "$anchor" ] || exit 0
+
+  focused="$(yabai -m query --windows --window | jq -r '.id // empty' 2>/dev/null || true)"
+  cols="$(get_anchor_cols "$current_space")"
+
+  case "$mode" in
+    --browser-wider) cols="$((cols - 1))" ;;
+    --browser-narrower) cols="$((cols + 1))" ;;
+    --reset) cols="$default_anchor_cols" ;;
+  esac
+
+  set_anchor_cols "$current_space" "$cols"
+  arrange_sidecar "$anchor" "$target"
+
+  if [ -n "$focused" ]; then
+    yabai -m window --focus "$focused" >/dev/null 2>&1 || true
+  fi
+}
+
+case "${1:-}" in
+  --browser-wider|--browser-narrower|--reset)
+    if command -v yabai >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
+      resize_sidecar "$1"
+    fi
+    exit 0
+    ;;
+esac
+
+if ! command -v yabai >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1; then
+  if [ -n "$url" ]; then
+    open -a qutebrowser --args "$url"
+  else
+    open -a qutebrowser
+  fi
+  exit 0
+fi
+
+current_space="$(yabai -m query --spaces --space | jq -r '.index')"
+anchor="$(yabai -m query --windows --window | jq -r 'select(.app | test("^qutebrowser$"; "i") | not) | .id // empty')"
+target="$(yabai -m query --windows --space "$current_space" | jq -r '[.[] | select(.app | test("^qutebrowser$"; "i")) | .id] | last // empty')"
+
+if [ -n "$target" ]; then
+  focused="$(yabai -m query --windows --window | jq -r '.id // empty' 2>/dev/null || true)"
+  if [ "$focused" = "$target" ]; then
+    read -r anchor _ <"$state_dir/$target" 2>/dev/null || true
+    if [ -z "${anchor:-}" ] || ! yabai -m query --windows --window "$anchor" >/dev/null 2>&1; then
+      anchor="$(yabai -m query --windows --space "$current_space" | jq -r '[.[] | select(.app=="kitty") | .id] | last // empty')"
+    fi
+    if [ -n "${anchor:-}" ]; then
+      yabai -m window --focus "$anchor"
+      exit 0
+    fi
+  fi
+
+  arrange_sidecar "$anchor" "$target"
+  yabai -m window --focus "$target"
+  exit 0
+fi
+
+before_windows="$(yabai -m query --windows | jq '[.[] | select(.app | test("^qutebrowser$"; "i")) | .id]')"
+
+yabai -m window --insert east >/dev/null 2>&1 || true
+
+if command -v qutebrowser >/dev/null 2>&1; then
+  if [ -n "$url" ]; then
+    qutebrowser --target window "$url" >/dev/null 2>&1 &
+  else
+    qutebrowser --target window >/dev/null 2>&1 &
+  fi
+else
+  if [ -n "$url" ]; then
+    open -a qutebrowser --args "$url"
+  else
+    open -a qutebrowser
+  fi
+fi
+
+for _ in {1..40}; do
+  sleep 0.1
+  target="$(yabai -m query --windows | jq -r --argjson before "$before_windows" '[.[] | select(.app | test("^qutebrowser$"; "i")) | select(.id as $id | ($before | index($id) | not)) | .id] | last // empty')"
+  if [ -n "$target" ]; then
+    yabai -m window "$target" --space "$current_space" >/dev/null 2>&1 || true
+    arrange_sidecar "$anchor" "$target"
+    yabai -m window --focus "$target"
+    exit 0
+  fi
+done
