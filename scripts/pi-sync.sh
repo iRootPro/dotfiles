@@ -13,6 +13,9 @@ Usage: scripts/pi-sync.sh [--dry-run] <backup|restore|status>
 Synchronize non-secret Pi coding agent config between this dotfiles repo and
 ~/.pi/agent. This script never copies auth.json, sessions, OAuth credentials,
 or other secret-bearing runtime state.
+
+Synced assets: extensions, skills, prompts, global AGENTS.md, and selected
+safe package config files such as intercom/config.json.
 EOF
 }
 
@@ -84,12 +87,30 @@ backup() {
     rsync_safe "$DEST/skills/" "$SRC/skills/"
   fi
 
+  if [ -d "$DEST/prompts" ]; then
+    if [ "$DRY_RUN" = "0" ]; then
+      mkdir -p "$SRC/prompts"
+    fi
+    rsync_safe "$DEST/prompts/" "$SRC/prompts/"
+  fi
+
+  if [ -f "$DEST/AGENTS.md" ]; then
+    rsync_safe "$DEST/AGENTS.md" "$SRC/AGENTS.md"
+  fi
+
+  if [ -f "$DEST/intercom/config.json" ]; then
+    if [ "$DRY_RUN" = "0" ]; then
+      mkdir -p "$SRC/intercom"
+    fi
+    rsync_safe "$DEST/intercom/config.json" "$SRC/intercom/config.json"
+  fi
+
   if [ "$DRY_RUN" = "0" ]; then
     secret_scan
   fi
 
-  echo "Backed up non-secret Pi extensions/skills into $SRC"
-  echo "Review the git diff before committing. Secrets and sessions were not copied."
+  echo "Backed up non-secret Pi assets into $SRC"
+  echo "Review the git diff before committing. Secrets, package caches, and sessions were not copied."
 }
 
 restore() {
@@ -105,6 +126,24 @@ restore() {
     rsync_safe "$SRC/skills/" "$DEST/skills/"
   fi
 
+  if [ -d "$SRC/prompts" ]; then
+    if [ "$DRY_RUN" = "0" ]; then
+      mkdir -p "$DEST/prompts"
+    fi
+    rsync_safe "$SRC/prompts/" "$DEST/prompts/"
+  fi
+
+  if [ -f "$SRC/AGENTS.md" ]; then
+    rsync_safe "$SRC/AGENTS.md" "$DEST/AGENTS.md"
+  fi
+
+  if [ -f "$SRC/intercom/config.json" ]; then
+    if [ "$DRY_RUN" = "0" ]; then
+      mkdir -p "$DEST/intercom"
+    fi
+    rsync_safe "$SRC/intercom/config.json" "$DEST/intercom/config.json"
+  fi
+
   if [ "$DRY_RUN" = "1" ]; then
     echo "Dry run: left $DEST/settings.json unchanged."
   elif [ ! -f "$DEST/settings.json" ] && [ -f "$SRC/settings.template.json" ]; then
@@ -115,7 +154,7 @@ restore() {
     echo "Left existing $DEST/settings.json unchanged."
   fi
 
-  echo "Restored non-secret Pi extensions/skills into $DEST"
+  echo "Restored non-secret Pi assets into $DEST"
   echo "Run: pi list"
 }
 

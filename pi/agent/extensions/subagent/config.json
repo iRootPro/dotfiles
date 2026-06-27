@@ -1,3 +1,10 @@
 {
-  "showAsyncWidget": false
+  "showAsyncWidget": true,
+  "parallel": {
+    "maxTasks": 8,
+    "concurrency": 4
+  },
+  "intercomBridge": {
+    "mode": "always"
+  }
 }

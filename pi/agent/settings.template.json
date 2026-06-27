@@ -4,10 +4,20 @@
   "defaultThinkingLevel": "high",
   "enableSkillCommands": true,
   "packages": [
-    "npm:@plannotator/pi-extension@0.19.24",
-    "npm:pi-subagents@0.25.0",
+    "npm:@plannotator/pi-extension@0.20.3",
+    "npm:pi-subagents@0.28.0",
     "npm:@devkade/pi-plan@0.2.2",
-    "npm:@sentiolabs/pi-frontend-design@0.1.1"
+    "npm:@sentiolabs/pi-frontend-design@0.1.1",
+    "npm:pi-web-access@0.10.7",
+    "npm:pi-codex-image-gen@0.1.10",
+    "npm:pi-chrome-dev-tools@0.1.0",
+    "npm:pi-playwright@0.1.1",
+    "npm:pi-intercom@0.6.0",
+    "npm:pi-skill-palette@1.1.0",
+    "npm:@gotgenes/pi-permission-system@16.2.1",
+    "npm:@juicesharp/rpiv-ask-user-question@1.20.0",
+    "npm:@juicesharp/rpiv-btw@1.20.0",
+    "npm:pi-markdown-preview@0.10.0"
   ],
   "warnings": {
     "anthropicExtraUsage": true

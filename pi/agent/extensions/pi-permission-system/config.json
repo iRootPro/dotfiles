@@ -1,0 +1,48 @@
+{
+  "permission": {
+    "*": "allow",
+    "path": {
+      "*": "allow",
+      ".env": "deny",
+      ".env.*": "deny",
+      "**/.env": "deny",
+      "**/.env.*": "deny",
+      "*.pem": "deny",
+      "*.key": "deny",
+      "*token*": "deny",
+      "*Token*": "deny",
+      "*credentials*": "deny",
+      "*Credentials*": "deny",
+      "client_secret*.json": "deny",
+      "client_secrets*.json": "deny",
+      "~/.ssh/*": "deny",
+      "~/.pi/agent/auth.json": "deny",
+      "~/.pi/agent/sessions/*": "deny",
+      "~/.pi/youtube_credentials/*": "deny",
+      ".env.example": "allow",
+      "**/.env.example": "allow"
+    },
+    "external_directory": {
+      "*": "ask",
+      "~/.pi/agent/skills/*": "allow",
+      "~/.pi/agent/prompts/*": "allow",
+      "~/.pi/agent/extensions/*": "allow",
+      "/opt/homebrew/lib/node_modules/@earendil-works/pi-coding-agent/*": "allow"
+    },
+    "bash": {
+      "*": "allow",
+      "rm *": "ask",
+      "mv *": "ask",
+      "chmod *": "ask",
+      "sudo *": "ask",
+      "git clean *": "ask",
+      "git reset --hard *": "ask",
+      "git push *": "ask",
+      "brew install *": "ask",
+      "npm install *": "ask",
+      "pi install *": "ask",
+      "rm -rf *": "deny",
+      "chown *": "deny"
+    }
+  }
+}
