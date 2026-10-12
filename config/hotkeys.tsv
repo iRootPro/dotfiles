@@ -11,15 +11,22 @@ H / L	qutebrowser	History back/forward	Move back or forward in browser history.	
 j / k	qutebrowser	Scroll page	Scroll down or up.	Reading in qutebrowser.	gg top; G bottom
 q or Ctrl+Q	qutebrowser	Close browser	Quit qutebrowser sidecar; terminal should expand back.	You are done reading.	Alt+B reopen browser
 Cmd+Shift+P	palette	Command palette	Open searchable tmux/dotfiles action palette.	You forgot a command or want to run a dotfiles action.	Search browser; search hotkeys
+Cmd+Shift+N	agents	New agent	Open a popup to choose Quick review (current project, read-only) or Isolated task (worktree), then select an agent and task.	Starting an agent without typing a command.	Cmd+Shift+A Agent Center
+Cmd+Shift+A	agents	Agent Center	Open the workmux dashboard to inspect, message, preview, or jump to agents.	Checking several running agent tasks.	Cmd+Shift+G attention
+Cmd+Shift+G	agents	Agent attention	Jump to the newest completed or waiting agent.	Returning to an agent that needs review or input.	Cmd+Shift+A Agent Center
 Cmd+/	palette	Hotkeys overlay	Open this searchable hotkey reference.	You forgot a shortcut and want a quick reminder.	Cmd+Shift+P command palette
 Cmd+T	tmux	New tmux window	Create a new tmux window in the current directory.	Another task belongs in the same session.	Cmd+P window picker
 Cmd+W	tmux	Smart close	Close pane, window, or session safely.	Done with the current terminal context.	Cmd+T new window
-Cmd+O	tmux	Session picker	Open tmux/sesh session picker.	Switching projects or sessions.	Cmd+P window picker
+Cmd+O	tmux	Session picker	Open tmux/sesh session picker.	Switching projects or sessions.	Ctrl+N save current; Ctrl+X forget saved
+Ctrl+N in session picker	projects	Save current project	Add the current Git project to local sesh bookmarks.	You want it in Cmd+O permanently without editing TOML.	Ctrl+X forget saved
+Ctrl+X in session picker	projects	Forget saved project	Remove the selected local bookmark; project files remain untouched.	A project should no longer appear in Cmd+O.	Ctrl+N save current
 Cmd+P	tmux	Window picker	Open tmux window picker.	Switching windows in the current session.	Cmd+O session picker
 Cmd+Shift+P -> move window	tmux	Move window to session	Move current tmux window to another tmux session and follow it.	A window was opened in the wrong project/session.	Search move window in command palette
 Cmd+E	tmux	Split down	Create a horizontal tmux split below.	You need two terminal panes stacked.	Cmd+Shift+E split right
 Cmd+Shift+E	tmux	Split right	Create a vertical tmux split on the right.	You need two terminal panes side by side.	Cmd+E split down
 Cmd+H/J/L	tmux	Focus tmux pane	Move tmux pane focus left, down, or right.	Moving inside terminal splits.	Alt+H/J/K/L focus macOS windows
+prefix+M	agents	Workmux dashboard	Open the workmux agent dashboard in a tmux popup.	Checking two or three parallel agent tasks.	prefix+G latest agent
+prefix+G	agents	Latest agent	Jump to the newest completed or waiting workmux agent.	An agent may need review or input.	prefix+M dashboard
 Cmd+S	nvim	Save file	Save in Neovim by sending :write.	Editing in Neovim.	Cmd+Shift+P command palette
 Alt+H/J/K/L	window	Focus macOS window	Move yabai focus left, down, up, or right.	Moving between macOS windows.	Alt+B browser toggle
 Alt+Shift+H/J/K/L	window	Swap window	Swap current managed window with neighbor.	Rearranging yabai windows.	Alt+Shift+Ctrl+H/J/K/L warp window

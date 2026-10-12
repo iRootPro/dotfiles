@@ -1,0 +1,21 @@
+# Global defaults for the Kitty + tmux agent workbench.
+# Project-specific setup belongs in <repo>/.workmux.yaml; do not put .env
+# copying, ports, or dev-server commands here because those differ by project.
+nerdfont: true
+agent: pi
+window_prefix: agent-
+
+# The dotfiles theme owns tmux window formats and renders this variable itself.
+status_format: false
+status_icons:
+  working: "#[fg=#89b4fa]󰔟#[fg=default]"
+  waiting: "#[fg=#f9e2af]󰄬#[fg=default]"
+  done: "#[fg=#a6e3a1]󰄴#[fg=default]"
+
+# One independent task gets one worktree and one tmux window. The first pane
+# runs the requested agent; the second is an ordinary shell for review/tests.
+panes:
+  - command: <agent>
+    focus: true
+  - split: horizontal
+    size: 15

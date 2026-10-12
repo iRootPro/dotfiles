@@ -23,6 +23,7 @@ set -g fish_greeting ""
 
 # --- PATH ---
 fish_add_path "$HOME/go/bin"
+fish_add_path "$HOME/.cargo/bin"
 fish_add_path "$HOME/.opencode/bin"
 fish_add_path "$BUN_INSTALL/bin"
 fish_add_path "$HOME/.local/bin"
@@ -65,6 +66,11 @@ if command -q eza
     alias ls="eza --icons"
     alias ll="eza --icons -la"
     alias lt="eza --icons --tree --level=2"
+end
+
+if command -q workmux
+    alias wm="workmux"
+    workmux completions fish | source
 end
 
 if command -q opencode

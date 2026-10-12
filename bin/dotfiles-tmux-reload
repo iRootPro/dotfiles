@@ -9,5 +9,8 @@ if [ -z "${TMUX:-}" ]; then
   exit 1
 fi
 
+# tmux server commands use the server environment, which may predate a
+# Homebrew/Cargo installation or a GUI terminal launch.
+tmux set-environment -g PATH "$PATH"
 tmux source-file "$HOME/.config/tmux/tmux.conf"
 tmux display-message "tmux config reloaded"

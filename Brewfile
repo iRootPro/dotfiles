@@ -18,6 +18,7 @@ brew "ripgrep"
 brew "sesh"
 brew "starship"
 brew "tmux"
+brew "workmux"
 brew "yt-dlp"
 brew "zoxide"
 

@@ -249,8 +249,8 @@ set -g @fzf-url-fzf-options '-p 60%,30% --prompt="   " --border-label=" Open 
 
 set -g status-left '#{?client_prefix,#[fg=$BG]#[bg=$WARN]#[bold] PREFIX #[default] ,}#[fg=$FG]#S #[fg=$BORDER]│ #[default]'
 
-set -g window-status-current-format '#[fg=$FG,bg=$SURFACE] #I #{?#{automatic-rename},#{?#{&&:#{==:#{pane_current_command},node},#{&&:#{!=:#{pane_title},#{host}},#{!=:#{pane_title},#{host_short}}}},#{pane_title},#W},#W} #[default]'
-set -g window-status-format '#[fg=$DIM] #I #{?#{automatic-rename},#{?#{&&:#{==:#{pane_current_command},node},#{&&:#{!=:#{pane_title},#{host}},#{!=:#{pane_title},#{host_short}}}},#{pane_title},#W},#W} #[default]'
+set -g window-status-current-format '#[fg=$FG,bg=$SURFACE] #I #{?#{automatic-rename},#{?#{&&:#{==:#{pane_current_command},node},#{&&:#{!=:#{pane_title},#{host}},#{!=:#{pane_title},#{host_short}}}},#{pane_title},#W},#W}#{?@workmux_status, #{@workmux_status},} #[default]'
+set -g window-status-format '#[fg=$DIM] #I #{?#{automatic-rename},#{?#{&&:#{==:#{pane_current_command},node},#{&&:#{!=:#{pane_title},#{host}},#{!=:#{pane_title},#{host_short}}}},#{pane_title},#W},#W}#{?@workmux_status, #{@workmux_status},} #[default]'
 set -g status-right '#{?@agent_notify_message,#[fg=$DIM]agent #[fg=$FG]#{@agent_notify_message} #[default] ,}$continuum_save'
 EOF
 }

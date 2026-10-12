@@ -12,9 +12,12 @@
 | `Cmd+Shift+P` | Command palette |
 | `Cmd+T` | Новое tmux-окно |
 | `Cmd+W` | Smart close: pane → window → session |
-| `Cmd+O` | Выбрать tmux/sesh-сессию |
+| `Cmd+O` | Выбрать tmux/sesh-сессию; внутри: `Ctrl+N` сохранить текущий проект, `Ctrl+X` убрать local bookmark |
 | `Cmd+P` | Выбрать tmux-окно |
 | `Cmd+Shift+P`, search `move window` | Перенести текущее tmux-окно в другую сессию |
+| `Cmd+Shift+N` | New agent wizard: выбрать агента и описать задачу |
+| `Cmd+Shift+A` | Agent Center: dashboard workmux |
+| `Cmd+Shift+G` | Перейти к агенту, который закончил или ждёт |
 | `Cmd+S` | Сохранить в Neovim |
 
 ## Browser Sidecar
@@ -61,6 +64,8 @@
 | `Cmd+[` / `Cmd+]` | Предыдущее / следующее tmux-окно |
 | `Cmd+Shift+[` / `Cmd+Shift+]` | Переместить tmux-окно |
 | `Cmd+Shift+P`, search `move window` | Move current tmux window to another session |
+| `prefix M` | Workmux dashboard: статус параллельных агентных задач |
+| `prefix G` | Перейти к последнему завершившемуся/ожидающему агенту |
 
 ## Apps
 

@@ -1,34 +1,8 @@
 #:schema https://github.com/joshmedeski/sesh/raw/main/sesh.schema.json
 
+# Local bookmarks are managed from the Cmd+O picker and intentionally stay
+# outside the dotfiles repository.
+import = ["~/.local/state/sesh/projects.toml"]
+
 [default_session]
-preview_command = "eza --all --git --icons --color=always {}"
-
-[[session]]
-name = "dotfiles"
-path = "~/dotfiles"
-preview_command = "eza --all --git --icons --color=always {}"
-
-[[session]]
-name = "home-infra"
-path = "~/code/github.com/iRootPro/home-infra"
-preview_command = "eza --all --git --icons --color=always {}"
-
-[[session]]
-name = "idp-backend"
-path = "~/Code/gitlab.wildberries.ru/idp-backend"
-preview_command = "eza --all --git --icons --color=always {}"
-
-[[session]]
-name = "nvim"
-path = "~/.config/nvim"
-preview_command = "eza --all --git --icons --color=always {}"
-
-[[session]]
-name = "rdr"
-path = "~/Code/github.com/iRootPro/rdr"
-preview_command = "eza --all --git --icons --color=always {}"
-
-[[session]]
-name = "lofi-player"
-path = "~/Code/github.com/iRootPro/lofi-player"
 preview_command = "eza --all --git --icons --color=always {}"

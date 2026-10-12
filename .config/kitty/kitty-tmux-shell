@@ -1,0 +1,17 @@
+#!/bin/sh
+# Run by Kitty only. Starting a tmux client here makes each Kitty OS window a
+# view onto the persistent workspace, without affecting SSH or non-Kitty shells.
+set -eu
+
+# GUI launches do not reliably inherit shell PATH configuration. Keep this
+# small and portable: Homebrew on macOS and Cargo on Linux are both supported.
+for directory in "$HOME/.local/bin" "$HOME/.cargo/bin" "$HOME/go/bin" /opt/homebrew/bin /usr/local/bin; do
+  [ -d "$directory" ] && PATH="$directory:$PATH"
+done
+export PATH
+
+if [ -z "${TMUX:-}" ] && command -v tmux >/dev/null 2>&1; then
+  exec tmux new-session -A -s "${TMUX_DEFAULT_SESSION:-workspace}"
+fi
+
+exec "$HOME/.config/kitty/fish-shell" "$@"

@@ -2,6 +2,7 @@
 set -euo pipefail
 
 self="$0"
+projects_script="${TMUX_SESH_PROJECTS_SCRIPT:-$HOME/.config/tmux/scripts/tmux-sesh-projects.sh}"
 list_all='sesh list -i -t -c'
 list_tmux='sesh list -i -t'
 list_config='sesh list -i -d -c'
@@ -51,6 +52,17 @@ if [ "${1:-}" = "kill" ]; then
   exit 0
 fi
 
+if [ "${1:-}" = "add-current" ]; then
+  [ -x "$projects_script" ] || { printf 'Project manager is missing: %s\n' "$projects_script" >&2; exit 1; }
+  exec "$projects_script" add-current
+fi
+
+if [ "${1:-}" = "forget" ]; then
+  shift
+  [ -x "$projects_script" ] || { printf 'Project manager is missing: %s\n' "$projects_script" >&2; exit 1; }
+  exec "$projects_script" forget "$@"
+fi
+
 require_cmd tmux
 require_cmd sesh
 require_cmd fzf-tmux
@@ -61,7 +73,7 @@ selected="$($list_all | fzf-tmux -p 72%,56% \
   --border \
   --border-label=' sesh · all ' \
   --prompt='sessions › ' \
-  --header='enter switch · c-a all · c-t tmux · c-c config · c-z zoxide · c-d kill' \
+  --header='enter switch · c-n save current · c-x forget saved · c-a all · c-t tmux · c-c config · c-z zoxide · c-d kill tmux' \
   --info=inline-right \
   --highlight-line \
   --pointer='▌' \
@@ -73,6 +85,8 @@ selected="$($list_all | fzf-tmux -p 72%,56% \
   --bind="ctrl-t:change-border-label( sesh · tmux )+change-prompt(tmux › )+reload($list_tmux)" \
   --bind="ctrl-c:change-border-label( sesh · config )+change-prompt(config › )+reload($list_config)" \
   --bind="ctrl-z:change-border-label( sesh · zoxide )+change-prompt(zoxide › )+reload($list_zoxide)" \
+  --bind="ctrl-n:execute-silent($self add-current)+reload($list_all)" \
+  --bind="ctrl-x:execute-silent($self forget {})+reload($list_all)" \
   --bind="ctrl-d:execute-silent($self kill {})+reload($list_all)")" || exit 0
 
 [ -n "$selected" ] || exit 0

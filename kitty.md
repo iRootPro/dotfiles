@@ -2,7 +2,7 @@
 
 Конфиг: `~/.config/kitty/kitty.conf` | Тема: `dotfiles theme`
 
-Kitty используется как быстрый терминал, а окна/сессии управляются через tmux. Большинство `Cmd`-хоткеев отправляют tmux prefix (`Ctrl+B`) и команду.
+Kitty используется как внешний терминал, а окна/сессии управляются через tmux. При запуске Kitty подключается к persistent tmux-сессии `workspace` (её можно сменить через `TMUX_DEFAULT_SESSION`). Большинство `Cmd`-хоткеев отправляют tmux prefix (`Ctrl+B`) и команду.
 
 ## Хоткеи
 
@@ -17,6 +17,9 @@ Kitty используется как быстрый терминал, а окн
 | `Cmd+O` | Выбор tmux/sesh-сессии |
 | `Cmd+P` | Выбор tmux-окна |
 | `Cmd+Shift+P` | Command palette: список tmux/dotfiles/opencode действий |
+| `Cmd+Shift+N` | New agent wizard: Quick read-only review в текущем проекте или isolated worktree-задача |
+| `Cmd+Shift+A` | Agent Center: dashboard всех agent workspaces |
+| `Cmd+Shift+G` | Перейти к последнему завершённому/ожидающему агенту |
 | `Cmd+/` | Searchable hotkey overlay |
 | `Cmd+Y` | Запустить opencode-сессию для текущей директории |
 | `Cmd+U` | Список opencode-сессий |
@@ -60,7 +63,7 @@ Command palette: `Enter` запускает выбранное действие,
 
 | Параметр | Значение | Зачем |
 |----------|----------|-------|
-| Shell | `fish` | Запускает fish вместо дефолтного шелла |
+| Shell | `kitty-tmux-shell` → tmux → fish | Подключает persistent tmux-сессию; panes запускают fish |
 | Шрифт | MesloLGLDZ Nerd Font Mono, 14pt | Nerd Font для иконок в starship/nvim |
 | Курсор | Block | Блочный курсор |
 | Декорации окна | Скрыты | Чистый вид без titlebar |
