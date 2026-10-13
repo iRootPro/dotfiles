@@ -14,9 +14,11 @@ lazygit	git	dev	brew	lazygit	lazygit	-	lazygit	lazygit	Terminal UI for git
 neovim	editor	core	brew	neovim	nvim	neovim	neovim	neovim	Main editor
 ripgrep	terminal	core	brew	ripgrep	rg	ripgrep	ripgrep	ripgrep	Fast text search
 sesh	tmux	dev	brew	sesh	sesh	-	-	-	Tmux session picker
+workmux	tmux	dev	brew	workmux	workmux	-	-	-	Git worktrees and tmux agent workspace
 starship	shell	core	brew	starship	starship	-	starship	starship	Cross-shell prompt
 tmux	terminal	core	brew	tmux	tmux	tmux	tmux	tmux	Terminal multiplexer
 zoxide	shell	core	brew	zoxide	zoxide	zoxide	zoxide	zoxide	Smarter cd command
+cmux	terminal	optional	cask	cmux	cmux	-	-	-	macOS terminal cockpit for AI agents
 zsh-autosuggestions	shell	optional	brew	zsh-autosuggestions	-	zsh-autosuggestions	zsh-autosuggestions	zsh-autosuggestions	Zsh autosuggestions plugin
 zsh-syntax-highlighting	shell	optional	brew	zsh-syntax-highlighting	-	zsh-syntax-highlighting	zsh-syntax-highlighting	zsh-syntax-highlighting	Zsh syntax highlighting plugin
 kitty	terminal	core	cask	kitty	kitty	kitty	kitty	kitty	GPU terminal emulator

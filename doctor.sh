@@ -97,7 +97,9 @@ check_required_commands() {
   done
   check_optional_command kitty
   check_optional_command qutebrowser
+  check_optional_command cmux
   check_optional_command gitmux
+  check_optional_command workmux
   check_optional_command lazygit
   check_optional_command btop
   check_optional_command opencode
@@ -185,10 +187,10 @@ check_config_drift() {
   fi
 
   if [ -f "$ROOT/.config/kitty/kitty.conf" ]; then
-    if grep -Eq '^[[:space:]]*shell[[:space:]]+(.*/)?fish(-shell)?([[:space:]]|$)' "$ROOT/.config/kitty/kitty.conf"; then
-      pass "Kitty shell fish"
+    if grep -Eq '^[[:space:]]*shell[[:space:]]+(.*/)?(fish(-shell)?|kitty-tmux-shell)([[:space:]]|$)' "$ROOT/.config/kitty/kitty.conf" "$ROOT/.config/kitty/kitty-tmux.conf" 2>/dev/null; then
+      pass "Kitty shell starts the Fish/tmux workflow"
     else
-      warn "Kitty shell is not fish"
+      warn "Kitty shell does not start the Fish/tmux workflow"
     fi
   fi
 
@@ -224,10 +226,11 @@ check_symlinks() {
     sesh
     starship
     tmux
+    workmux
   )
 
   if [ "$OS" = "Darwin" ]; then
-    config_dirs+=(sketchybar)
+    config_dirs+=(cmux ghostty sketchybar)
   fi
 
   for dir in "${config_dirs[@]}"; do

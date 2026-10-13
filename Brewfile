@@ -27,6 +27,7 @@ brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 
 # GUI terminal and fonts
+cask "cmux"
 cask "kitty"
 cask "qutebrowser"
 cask "font-meslo-lg-nerd-font"

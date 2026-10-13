@@ -1,0 +1,20 @@
+# Shared terminal rendering config for cmux (cmux reads Ghostty config).
+# Keep this minimal: Kitty/tmux remains the primary terminal workflow.
+
+font-family = MesloLGLDZ Nerd Font Mono
+font-size = 14
+
+# Catppuccin-style baseline. Runtime theme switching is still handled by Kitty/tmux.
+theme = catppuccin-mocha
+
+# 10 MB per terminal keeps many concurrent agent panes responsive.
+scrollback-limit = 10000000
+split-divider-color = #45475a
+
+# macOS terminal ergonomics.
+macos-option-as-alt = true
+copy-on-select = false
+
+# cmux-specific visual sizing accepted by cmux's Ghostty config reader.
+sidebar-font-size = 14
+surface-tab-bar-font-size = 11

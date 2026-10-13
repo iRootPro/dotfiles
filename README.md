@@ -1,6 +1,6 @@
 # Dotfiles
 
-Мои конфигурационные файлы для macOS и Linux. Основной стек: Neovim 0.12 + Tmux + Kitty + Starship + Fish. Темы переключаются через `dotfiles theme`.
+Мои конфигурационные файлы для macOS и Linux. Основной стек: Neovim 0.12 + Tmux + Kitty + Starship + Fish. На macOS cmux добавлен как экспериментальный cockpit для AI-агентов. Темы переключаются через `dotfiles theme`.
 
 ```bash
 dotfiles theme list
@@ -18,7 +18,9 @@ opencode-сессии нужно перезапустить.
 |------------|--------|----------|
 | **Neovim** | `.config/nvim/` | Конфиг на Lua, vim.pack, встроенный LSP, DAP, Treesitter, snacks.nvim |
 | **Tmux** | `.config/tmux/tmux.conf` | Сессии, сплиты, TPM-плагины |
+| **Workmux** | `.config/workmux/` | Git worktrees и tmux-окна для агентных задач |
 | **Kitty** | `.config/kitty/` | Терминал с GPU-ускорением, Cmd-клавиши управляют tmux |
+| **cmux** | `.config/cmux/`, `.config/ghostty/` | macOS-only cockpit для AI-агентов, browser panes и уведомлений |
 | **Alacritty** | `.config/alacritty/` | Альтернативный терминал, модульные конфиги |
 | **Starship** | `.config/starship/` | Кросс-платформенный промпт, палитра управляется `dotfiles theme` |
 | **Fish** | `.config/fish/` | Основной шелл, starship, zoxide, fzf, direnv |
@@ -37,6 +39,7 @@ opencode-сессии нужно перезапустить.
 - **Fish** (основной шелл)
 - **Git**
 - **Neovim 0.12+** и **tmux 3.3+** для полного TUI workflow
+- **cmux** опционально на macOS для AI-agent workflow
 - [Homebrew](https://brew.sh) (macOS) или системный пакетный менеджер (Linux)
 
 ## Установка
@@ -49,7 +52,7 @@ cd ~/dotfiles
 
 Скрипт автоматически:
 1. Установит основные пакеты (на macOS через `Brewfile`/`brew bundle`; на Linux через системный пакетный менеджер и fallback-установщики)
-2. Создаст per-app симлинки в `~/.config` (`kitty`, `tmux`, `fish`, `nvim` и т.д.), не заменяя весь `~/.config`
+2. Создаст per-app симлинки в `~/.config` (`kitty`, `tmux`, `fish`, `nvim`, macOS-only `cmux`/`ghostty` и т.д.), не заменяя весь `~/.config`
 3. Скопирует `.gitconfig.template` в `~/.gitconfig` (заполни имя и email)
 4. Установит шрифт MesloLGLDZ Nerd Font
 5. Установит TPM для tmux и Go-утилиты (gopls, delve)
@@ -73,7 +76,9 @@ cd ~/dotfiles
 │   ├── btop/            # конфиг btop
 │   ├── fish/            # конфиг Fish shell
 │   ├── git/             # глобальный gitignore
+│   ├── ghostty/         # rendering config для cmux
 │   ├── kitty/           # конфиг Kitty
+│   ├── cmux/            # конфиг cmux (macOS)
 │   ├── nvim/            # конфиг Neovim (init.lua)
 │   ├── sketchybar/      # конфиг Sketchybar (macOS)
 │   ├── starship/        # конфиг Starship prompt
@@ -175,6 +180,8 @@ git diff --cached --check
 - [Zsh](zsh.md) — промпт, плагины, алиасы, CLI-утилиты
 - [Hotkeys](docs/hotkeys.md) — короткая шпаргалка по клавишам
 - [Kitty](kitty.md) — хоткеи, настройки терминала
+- [Agent workbench](docs/agent-workbench.md) — Kitty + tmux + workmux для 2–3 агентов
+- [cmux](docs/cmux.md) — экспериментальный AI-agent cockpit на macOS
 - [Pi](pi.md) — Pi coding agent setup, skills/extensions, restore flow
 - [SketchyBar](docs/sketchybar.md) — status line, agent notifications, reload flow
 - [Command palette](docs/command-palette.md)

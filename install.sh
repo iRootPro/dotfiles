@@ -30,9 +30,7 @@ link() {
     return
   fi
 
-  if [ -L "$dst" ]; then
-    rm "$dst"
-  elif [ -e "$dst" ]; then
+  if [ -e "$dst" ] || [ -L "$dst" ]; then
     backup="${dst}.bak.$(date +%Y%m%d%H%M%S)"
     yellow "  Бэкап: $dst → $backup"
     mv "$dst" "$backup"
@@ -68,7 +66,7 @@ install_packages() {
   local packages=(
     neovim tmux fish kitty starship zoxide fzf
     bat eza fd ripgrep git-delta direnv gitmux
-    lazygit btop jq sesh go
+    lazygit btop jq sesh workmux go
   )
 
   if [ "$OS" = "Darwin" ]; then
@@ -98,6 +96,7 @@ install_packages() {
     elif command -v pacman &>/dev/null; then
       green "Установка пакетов через pacman..."
       install_linux_packages pacman git curl fontconfig xz neovim tmux fish kitty fzf ripgrep fd bat eza git-delta starship zoxide jq direnv lazygit btop go rust
+      install_from_binary
     else
       red "Неизвестный пакетный менеджер. Установи пакеты вручную."
       return 1
@@ -135,6 +134,12 @@ install_from_binary() {
   if ! command -v sesh &>/dev/null; then
     yellow "Установка sesh..."
     go install github.com/joshmedeski/sesh/v2@latest 2>/dev/null || yellow "  Пропущено (нужен go)"
+  fi
+  # workmux: portable agent-worktree helper. Homebrew installs it on macOS;
+  # on Linux Cargo is the documented fallback.
+  if ! command -v workmux &>/dev/null; then
+    yellow "Установка workmux..."
+    cargo install workmux 2>/dev/null || yellow "  Пропущено (нужен cargo; установи workmux вручную)"
   fi
   # btop
   if ! command -v btop &>/dev/null; then
@@ -179,10 +184,11 @@ link_configs() {
     sesh
     starship
     tmux
+    workmux
   )
 
   if [ "$OS" = "Darwin" ]; then
-    config_dirs+=(sketchybar)
+    config_dirs+=(cmux ghostty sketchybar)
   fi
 
   for dir in "${config_dirs[@]}"; do
@@ -199,6 +205,10 @@ link_configs() {
     [ -e "$DOTFILES/.config/$file" ] || continue
     link "$DOTFILES/.config/$file" "$HOME/.config/$file"
   done
+
+  # Local sesh bookmarks stay outside the dotfiles repository.
+  mkdir -p "$HOME/.local/state/sesh"
+  touch "$HOME/.local/state/sesh/projects.toml"
 
   # Файлы в домашней директории
   link "$DOTFILES/.zshrc" "$HOME/.zshrc"

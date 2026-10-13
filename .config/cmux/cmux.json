@@ -1,0 +1,123 @@
+{
+  "$schema": "https://raw.githubusercontent.com/manaflow-ai/cmux/main/web/data/cmux.schema.json",
+  "schemaVersion": 1,
+  "app": {
+    "appearance": "dark",
+    "newWorkspacePlacement": "afterCurrent",
+    "workspaceInheritWorkingDirectory": true,
+    "confirmQuit": "dirty-only",
+    "commandPaletteSearchesAllSurfaces": true,
+    "reorderOnNotification": false,
+    "focusPaneOnFirstClick": true
+  },
+  "terminal": {
+    "copyOnSelect": false,
+    "reflowHardWrapOnCopy": true,
+    "autoResumeAgentSessions": true,
+    "showTextBoxOnNewTerminals": false,
+    "focusTextBoxOnNewTerminals": false
+  },
+  "browser": {
+    "defaultSearchEngine": "kagi",
+    "openTerminalLinksInCmuxBrowser": true,
+    "interceptTerminalOpenCommandInCmuxBrowser": true,
+    "hostsToOpenInEmbeddedBrowser": [
+      "localhost",
+      "*.localhost",
+      "127.0.0.1",
+      "::1",
+      "0.0.0.0"
+    ]
+  },
+  "notifications": {
+    "dockBadge": true,
+    "showInMenuBar": true,
+    "unreadPaneRing": true,
+    "paneFlash": true,
+    "sound": "default"
+  },
+  "automation": {
+    "socketControlMode": "cmuxOnly",
+    "suppressSubagentNotifications": true,
+    "claudeCodeIntegration": true,
+    "codexIntegration": true,
+    "piIntegration": true,
+    "geminiIntegration": true
+  },
+  "sidebar": {
+    "showNotificationMessage": true,
+    "showBranchDirectory": true,
+    "showPullRequests": true,
+    "showPorts": true,
+    "showProgress": true,
+    "showCustomMetadata": true
+  },
+  "shortcuts": {
+    "bindings": {
+      "newSurface": "cmd+t",
+      "closeTab": "cmd+w",
+      "splitDown": "cmd+e",
+      "splitRight": "cmd+shift+e",
+      "focusLeft": "cmd+h",
+      "focusDown": "cmd+j",
+      "focusUp": "cmd+k",
+      "focusRight": "cmd+l",
+      "goToWorkspace": "cmd+p",
+      "commandPalette": "cmd+shift+p",
+      "showNotifications": "cmd+i",
+      "jumpToUnread": "cmd+shift+u",
+      "renameTab": "cmd+r",
+      "renameWorkspace": "cmd+shift+r",
+      "toggleSidebar": "cmd+b",
+      "toggleFileExplorer": "cmd+opt+b",
+      "focusHistoryBack": null,
+      "focusHistoryForward": null
+    },
+    "when": {
+      "focusLeft": "terminalFocus && paneCount > 1",
+      "focusDown": "terminalFocus && paneCount > 1",
+      "focusUp": "terminalFocus && paneCount > 1",
+      "focusRight": "terminalFocus && paneCount > 1"
+    }
+  },
+  "actions": {
+    "pi-new-tab": {
+      "type": "agent",
+      "agent": "pi",
+      "title": "Pi — new tab",
+      "description": "Start Pi in a dedicated terminal tab",
+      "keywords": ["ai", "agent", "pi"],
+      "target": "newTabInCurrentPane"
+    },
+    "opencode-new-tab": {
+      "type": "agent",
+      "agent": "opencode",
+      "title": "OpenCode — new tab",
+      "description": "Start OpenCode in a dedicated terminal tab",
+      "keywords": ["ai", "agent", "opencode"],
+      "target": "newTabInCurrentPane"
+    }
+  },
+  "commands": [
+    {
+      "name": "Lazygit",
+      "description": "Open lazygit in the current terminal",
+      "keywords": ["git"],
+      "command": "lazygit"
+    },
+    {
+      "name": "Dotfiles Reload",
+      "description": "Reload dotfiles-managed shell/tmux/sketchybar config where available",
+      "keywords": ["dotfiles", "reload"],
+      "command": "dotfiles reload",
+      "confirm": true
+    },
+    {
+      "name": "Dotfiles Doctor",
+      "description": "Run dotfiles health checks",
+      "keywords": ["dotfiles", "doctor", "debug"],
+      "command": "dotfiles doctor",
+      "confirm": true
+    }
+  ]
+}
