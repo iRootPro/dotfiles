@@ -47,8 +47,25 @@ tmux-server-*.log
 # Generated/local dependency state
 graphify-out/
 .config/opencode/node_modules/
+.config/opencode/**/node_modules/
 .config/opencode/package-lock.json
 .config/opencode/bun.lock
+.config/opencode/backups/
+.config/superpowers/worktrees/
+.config/flutter/tool_state
+.config/hunk/state.json
+.config/herdr/.plugins.lock
+.config/herdr/release-notes.json
+.config/herdr/session.json
+.config/trv/history/
+.config/trv/sessions/
+.config/tealover/staging-root.crt
+
+# Local agent/app backups and private runtime data
+.config/agent-workflow-backups/
+.config/sketchybar/secrets/
+.config/sketchybar/*.bak*
+.config/sketchybar/**/*.bak*
 
 # Generic env/credential files
 .env
