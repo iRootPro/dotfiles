@@ -24,16 +24,18 @@ Kitty OS window
 
 ```bash
 cd ~/dotfiles
+./install.sh --dry-run
 ./install.sh
-
-# Interactive: review the agent-specific hook changes before accepting them.
-workmux setup --hooks
 ```
 
-`workmux setup --hooks` can add lifecycle hooks/extensions to Pi, Codex, and
-OpenCode. Run it directly in a terminal, inspect the proposed changes, and
-accept only the integrations you need. Pi exposes active/done status; it has no
-separate waiting-for-input state.
+For Pi, use the [Pi restore instructions](../pi.md#установка--восстановление).
+The extension in this repository reports `waiting` when the questionnaire
+or permission extension signals that it needs user input; otherwise it tracks
+activity and completion.
+
+For other agents, run `workmux setup --hooks` interactively and accept only
+the integrations you need. Decline any offer to replace the Pi extension if
+you want to keep its waiting status support.
 
 Reload a running tmux server after installation:
 
@@ -83,6 +85,21 @@ wm remove docs-runbook
 
 Inside tmux the equivalents are `prefix Ctrl+A`, `prefix M`, and `prefix G`.
 Russian-layout aliases `prefix Ь` and `prefix П` mirror `M` and `G`.
+
+## Verify the setup
+
+From a project checkout inside tmux, run:
+
+```bash
+tmux -V
+infocmp tmux-256color
+workmux --version
+workmux status
+dotfiles doctor --summary
+```
+
+Press `prefix M` to confirm that the dashboard opens. After a tracked agent
+finishes or asks for input, `prefix G` should switch to its window.
 
 ## Project-specific setup
 
