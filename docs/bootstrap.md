@@ -16,6 +16,8 @@ cd ~/dotfiles
 
 `install.sh` installs Homebrew when missing, runs `brew bundle install --no-upgrade` from `Brewfile`,
 links dotfiles into `$HOME`, installs tmux TPM, fonts, and Go dev tools.
+Installation skips existing targets, but a package manager may still upgrade
+dependencies needed by a missing package. Use `--links-only` to avoid package changes.
 
 If `brew bundle` reports missing apps later:
 
