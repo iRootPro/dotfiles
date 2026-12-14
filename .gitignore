@@ -51,6 +51,10 @@ graphify-out/
 .config/opencode/package-lock.json
 .config/opencode/bun.lock
 .config/opencode/backups/
+.config/opencode/disabled-plugins/
+.config/rnodeconf/firmware/
+.config/rnodeconf/update/
+.config/zed/prompts/prompts-library-db.*/
 .config/superpowers/worktrees/
 .config/flutter/tool_state
 .config/hunk/state.json
@@ -81,4 +85,11 @@ client_secrets*.json
 pi/agent/auth.json
 pi/agent/sessions/
 pi/agent/run-history.jsonl
+pi/agent/extensions/pi-codex-image-gen-install.json
+pi/agent/**/*.jsonl
+pi/agent/**/logs/
+pi/agent/**/cache/
+pi/agent/**/caches/
+pi/agent/**/.cache/
+pi/agent/**/node_modules/
 pi/youtube_credentials/

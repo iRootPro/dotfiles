@@ -256,11 +256,77 @@ check_symlinks() {
   fi
 }
 
+is_managed_script_file() {
+  local path="$1" rest="$1" parent="$ROOT" boundary="$ROOT" root
+  shift
+  for root in "$@"; do
+    case "$path" in "$root"/*) boundary="$ROOT/$root"; break ;; esac
+  done
+  # An explicitly managed root may have its own Git ancestor (e.g. tmux).
+  # Only nested checkouts below that boundary are foreign; never follow symlinks.
+  while [[ "$rest" == */* ]]; do
+    parent="$parent/${rest%%/*}"
+    rest="${rest#*/}"
+    if [ -L "$parent" ]; then
+      return 1
+    fi
+    if [[ "$parent" == "$boundary/"* ]] && [ -e "$parent/.git" ]; then
+      return 1
+    fi
+  done
+  [ -f "$ROOT/$path" ] && [ ! -L "$ROOT/$path" ]
+}
+
+collect_managed_scripts() {
+  shell_scripts=()
+  fish_scripts=()
+  local prefix path excluded inventory root
+  local roots=(scripts tests bin .config/fish .config/tmux/scripts .config/sketchybar/plugins)
+  local paths=(':(top,glob)*.sh')
+  for root in "${roots[@]}"; do
+    paths+=("$root/")
+  done
+  for excluded in .git node_modules vendor .venv venv .worktrees worktrees .cache cache caches __pycache__ fixtures backups secrets; do
+    paths+=(":(exclude,glob)**/$excluded/**")
+  done
+  for excluded in '.env*' '*token*' '*credentials*' 'client_secret*'; do
+    paths+=(":(exclude,glob)**/$excluded" ":(exclude,glob)**/$excluded/**")
+  done
+
+  if ! prefix="$(git -C "$ROOT" rev-parse --show-prefix 2>/dev/null)" || [ -n "$prefix" ]; then
+    fail "managed script inventory requires the Git repository root"
+    return 1
+  fi
+
+  # Bash 3.2 cannot wait for process substitutions. A private NUL-list lets us
+  # check Git's status before parsing, without losing spaces/newlines in names.
+  if ! inventory="$(mktemp "${TMPDIR:-/tmp}/dotfiles-doctor.XXXXXX" 2>/dev/null)"; then
+    fail "managed script inventory cannot create a private temporary file"
+    return 1
+  fi
+  if ! git -C "$ROOT" ls-files --cached --others --exclude-standard -z -- "${paths[@]}" >"$inventory" 2>/dev/null; then
+    rm -f -- "$inventory"
+    fail "managed script inventory failed (git ls-files)"
+    return 1
+  fi
+  while IFS= read -r -d '' path; do
+    case "$path" in *.sh|*.fish) ;; *) continue ;; esac
+    is_managed_script_file "$path" "${roots[@]}" || continue
+    case "$path" in
+      *.sh) shell_scripts+=("$ROOT/$path") ;;
+      *.fish) fish_scripts+=("$ROOT/$path") ;;
+    esac
+  done <"$inventory"
+  rm -f -- "$inventory"
+  return 0
+}
+
 check_shell_scripts() {
   section "Shell Scripts"
+  [ "${#shell_scripts[@]}" -gt 0 ] || return 0
 
   local script
-  while IFS= read -r script; do
+  for script in "${shell_scripts[@]}"; do
     if bash -n "$script" 2>/dev/null; then
       pass "syntax ${script#$ROOT/}"
     else
@@ -272,7 +338,7 @@ check_shell_scripts() {
     else
       warn "not executable ${script#$ROOT/}"
     fi
-  done < <(find "$ROOT" -type f -name '*.sh' -not -path '*/.git/*' -not -path '*/plugins/*' 2>/dev/null)
+  done
 }
 
 check_fish_config() {
@@ -282,16 +348,20 @@ check_fish_config() {
     return 0
   fi
 
-  local files=("$ROOT/.config/fish/config.fish")
-  local fn
-  while IFS= read -r fn; do
-    files+=("$fn")
-  done < <(find "$ROOT/.config/fish/functions" -type f -name '*.fish' 2>/dev/null)
-
-  if fish -n "${files[@]}" 2>/dev/null; then
-    pass "fish syntax"
-  else
-    fail "fish syntax"
+  local fn has_config=0
+  if [ "${#fish_scripts[@]}" -gt 0 ]; then
+    for fn in "${fish_scripts[@]}"; do
+      [ "$fn" = "$ROOT/.config/fish/config.fish" ] && has_config=1
+      # Fish accepts one script; subsequent positional arguments are its argv.
+      if fish --no-config -n "$fn" 2>/dev/null; then
+        pass "fish syntax ${fn#$ROOT/}"
+      else
+        fail "fish syntax ${fn#$ROOT/}"
+      fi
+    done
+  fi
+  if [ "$has_config" -eq 0 ]; then
+    fail "managed .config/fish/config.fish missing or excluded"
   fi
 }
 
@@ -351,6 +421,45 @@ check_dotfiles_cli() {
   fi
 }
 
+probe_brewfile() {
+  # 0 = satisfied, 1 = recognized unmet formulae/casks, 2 = query/protocol error.
+  brewfile_unmet=()
+  local output status line banner=0 footer=0
+  local reason='^→ (Formula|Cask) ([^[:space:]]+) needs to be installed( or updated)?\.$'
+  if output="$(
+    # These filters would hide outdated/missing entries. Clear them only here.
+    unset HOMEBREW_BUNDLE_NO_UPGRADE HOMEBREW_BUNDLE_BREW_SKIP HOMEBREW_BUNDLE_CASK_SKIP
+    unset HOMEBREW_BUNDLE_CHECK_ALREADY_OUTPUT_FORMULAE_ERRORS
+    HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_ANALYTICS=1 HOMEBREW_NO_COLOR=1 \
+      brew bundle check --verbose --file="$ROOT/Brewfile" "$@" 2>&1
+  )"; then
+    [ "$output" = "The Brewfile's dependencies are satisfied." ] && return 0
+    return 2
+  else
+    status=$?
+  fi
+  [ "$status" -eq 1 ] || return 2
+
+  # Exit 1 alone also means invalid Brewfile/query failure. Require the complete
+  # known bundle diagnostic; do not guess from arbitrary error text.
+  while IFS= read -r line; do
+    case "$line" in
+      "brew bundle can't satisfy your Brewfile's dependencies.") banner=1 ;;
+      'Satisfy missing dependencies with `brew bundle install`.') footer=1 ;;
+      '') ;;
+      *)
+        [[ "$line" =~ $reason ]] || return 2
+        if [ "${1:-}" = "--no-upgrade" ] && [ -n "${BASH_REMATCH[3]}" ]; then
+          return 2
+        fi
+        brewfile_unmet+=("${BASH_REMATCH[1]} ${BASH_REMATCH[2]}")
+        ;;
+    esac
+  done <<<"$output"
+  [ "$banner" -eq 1 ] && [ "$footer" -eq 1 ] && [ "${#brewfile_unmet[@]}" -gt 0 ] || return 2
+  return 1
+}
+
 check_brewfile() {
   [ "$OS" = "Darwin" ] || return 0
   [ -f "$ROOT/Brewfile" ] || return 0
@@ -361,11 +470,54 @@ check_brewfile() {
     return 0
   fi
 
-  if HOMEBREW_NO_AUTO_UPDATE=1 brew bundle check --file="$ROOT/Brewfile" >/dev/null 2>&1; then
+  local status file item candidate found missing="" outdated=""
+  printf -v file '%q' "$ROOT/Brewfile"
+  local hint="inspect: brew bundle check --verbose --file=$file"
+  if probe_brewfile; then
     pass "Brewfile satisfied"
+    return 0
   else
-    warn "Brewfile has missing packages; run: brew bundle --file=$ROOT/Brewfile"
+    status=$?
   fi
+  if [ "$status" -ne 1 ]; then
+    fail "Homebrew Brewfile check failed or returned unsupported output; $hint"
+    return 0
+  fi
+  local all_unmet=("${brewfile_unmet[@]}")
+  if probe_brewfile --no-upgrade; then
+    :
+  else
+    status=$?
+    if [ "$status" -ne 1 ]; then
+      fail "Homebrew Brewfile check failed or returned unsupported output; $hint"
+      return 0
+    fi
+  fi
+
+  if [ "${#brewfile_unmet[@]}" -gt 0 ]; then
+    for item in "${brewfile_unmet[@]}"; do
+      found=0
+      for candidate in "${all_unmet[@]}"; do
+        [ "$item" = "$candidate" ] && found=1
+      done
+      if [ "$found" -eq 0 ]; then
+        fail "Homebrew Brewfile check failed (inconsistent snapshots); $hint"
+        return 0
+      fi
+      missing="${missing:+$missing, }$item"
+    done
+  fi
+  for item in "${all_unmet[@]}"; do
+    found=0
+    if [ "${#brewfile_unmet[@]}" -gt 0 ]; then
+      for candidate in "${brewfile_unmet[@]}"; do
+        [ "$item" = "$candidate" ] && found=1
+      done
+    fi
+    [ "$found" -eq 1 ] || outdated="${outdated:+$outdated, }$item"
+  done
+  [ -z "$missing" ] || warn "Brewfile missing packages: $missing; review then install missing entries; $hint --no-upgrade"
+  [ -z "$outdated" ] || warn "Brewfile outdated packages: $outdated; review targeted upgrades; $hint"
 }
 
 check_git_safety() {
@@ -560,8 +712,10 @@ EOF
   check_primary_shell
   check_config_drift
   check_symlinks
-  check_shell_scripts
-  check_fish_config
+  if collect_managed_scripts; then
+    check_shell_scripts
+    check_fish_config
+  fi
   check_dotfiles_cli
   check_brewfile
   check_git_safety

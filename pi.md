@@ -26,15 +26,19 @@
 
 ```bash
 # Из корня dotfiles
+./scripts/pi-sync.sh --dry-run restore
 ./scripts/pi-sync.sh restore
 ```
 
 Скрипт:
 
 1. создаёт нужные директории в `~/.pi/agent`;
-2. копирует tracked extensions/skills/prompts/global `AGENTS.md`/safe configs;
+2. объединяет extensions, skills, prompts, themes, глобальный `AGENTS.md` и выбранные конфиги;
 3. если `~/.pi/agent/settings.json` отсутствует — создаёт его из template;
-4. не трогает auth, sessions, package caches и credentials.
+4. исключает auth, sessions, package caches, логи и credentials.
+
+Файлы с совпадающими путями могут обновиться. Файлы, которые есть только
+в каталоге назначения, сохраняются в обоих направлениях.
 
 После восстановления:
 
@@ -46,6 +50,7 @@ pi --version
 ## Backup текущей non-secret конфигурации
 
 ```bash
+./scripts/pi-sync.sh --dry-run backup
 ./scripts/pi-sync.sh backup
 ```
 

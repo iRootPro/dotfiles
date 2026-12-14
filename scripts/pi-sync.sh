@@ -14,13 +14,19 @@ Synchronize non-secret Pi coding agent config between this dotfiles repo and
 ~/.pi/agent. This script never copies auth.json, sessions, OAuth credentials,
 or other secret-bearing runtime state.
 
-Synced assets: extensions, skills, prompts, global AGENTS.md, and selected
-safe package config files such as intercom/config.json.
+Synced assets: extensions, skills, prompts, themes, global AGENTS.md, and
+selected safe package config files such as intercom/config.json.
+Logs, JSONL history, caches and dependency directories are excluded.
+
+Both directions merge: matching files may be overwritten, but destination-only
+assets are kept. Stale files must be reviewed and removed manually.
+--dry-run previews changes without creating directories or copying files.
 EOF
 }
 
 rsync_safe() {
-  local args=(-a --delete)
+  # Merge only: an older snapshot must not delete newer destination assets.
+  local args=(-a)
   if [ "$DRY_RUN" = "1" ]; then
     args+=(-n -i)
   fi
@@ -28,6 +34,15 @@ rsync_safe() {
   rsync "${args[@]}" \
     --exclude '__pycache__/' \
     --exclude '*.pyc' \
+    --exclude 'logs/' \
+    --exclude '*.log' \
+    --exclude '*.jsonl' \
+    --exclude '*.pid' \
+    --exclude '*.sock' \
+    --exclude 'cache/' \
+    --exclude 'caches/' \
+    --exclude '.cache/' \
+    --exclude 'node_modules/' \
     --exclude '.env' \
     --exclude '.env.*' \
     --exclude '*.pem' \
@@ -43,6 +58,7 @@ rsync_safe() {
     --exclude 'npm/' \
     --exclude 'git/' \
     --exclude 'run-history.jsonl' \
+    --exclude 'pi-codex-image-gen-install.json' \
     "$@"
 }
 
@@ -76,7 +92,7 @@ status() {
 
 backup() {
   if [ "$DRY_RUN" = "0" ]; then
-    mkdir -p "$SRC/extensions" "$SRC/skills"
+    mkdir -p "$SRC/extensions" "$SRC/skills" "$SRC/themes"
   fi
 
   if [ -d "$DEST/extensions" ]; then
@@ -94,6 +110,13 @@ backup() {
     rsync_safe "$DEST/prompts/" "$SRC/prompts/"
   fi
 
+  if [ -d "$DEST/themes" ]; then
+    if [ "$DRY_RUN" = "0" ]; then
+      mkdir -p "$SRC/themes"
+    fi
+    rsync_safe "$DEST/themes/" "$SRC/themes/"
+  fi
+
   if [ -f "$DEST/AGENTS.md" ]; then
     rsync_safe "$DEST/AGENTS.md" "$SRC/AGENTS.md"
   fi
@@ -109,13 +132,17 @@ backup() {
     secret_scan
   fi
 
-  echo "Backed up non-secret Pi assets into $SRC"
-  echo "Review the git diff before committing. Secrets, package caches, and sessions were not copied."
+  if [ "$DRY_RUN" = "1" ]; then
+    echo "Dry run: would merge non-secret Pi assets into $SRC; no files changed."
+  else
+    echo "Backed up non-secret Pi assets into $SRC (destination-only assets kept)."
+  fi
+  echo "Review the git diff before committing. Secrets and excluded runtime state are not synced."
 }
 
 restore() {
   if [ "$DRY_RUN" = "0" ]; then
-    mkdir -p "$DEST/extensions" "$DEST/skills"
+    mkdir -p "$DEST/extensions" "$DEST/skills" "$DEST/themes"
   fi
 
   if [ -d "$SRC/extensions" ]; then
@@ -133,6 +160,13 @@ restore() {
     rsync_safe "$SRC/prompts/" "$DEST/prompts/"
   fi
 
+  if [ -d "$SRC/themes" ]; then
+    if [ "$DRY_RUN" = "0" ]; then
+      mkdir -p "$DEST/themes"
+    fi
+    rsync_safe "$SRC/themes/" "$DEST/themes/"
+  fi
+
   if [ -f "$SRC/AGENTS.md" ]; then
     rsync_safe "$SRC/AGENTS.md" "$DEST/AGENTS.md"
   fi
@@ -146,7 +180,7 @@ restore() {
 
   if [ "$DRY_RUN" = "1" ]; then
     echo "Dry run: left $DEST/settings.json unchanged."
-  elif [ ! -f "$DEST/settings.json" ] && [ -f "$SRC/settings.template.json" ]; then
+  elif [ ! -e "$DEST/settings.json" ] && [ ! -L "$DEST/settings.json" ] && [ -f "$SRC/settings.template.json" ]; then
     cp "$SRC/settings.template.json" "$DEST/settings.json"
     chmod 600 "$DEST/settings.json" 2>/dev/null || true
     echo "Created $DEST/settings.json from template."
@@ -154,8 +188,12 @@ restore() {
     echo "Left existing $DEST/settings.json unchanged."
   fi
 
-  echo "Restored non-secret Pi assets into $DEST"
-  echo "Run: pi list"
+  if [ "$DRY_RUN" = "1" ]; then
+    echo "Dry run: would merge non-secret Pi assets into $DEST; no files changed."
+  else
+    echo "Restored non-secret Pi assets into $DEST (destination-only assets kept)."
+    echo "Run: pi list"
+  fi
 }
 
 cmd=""
