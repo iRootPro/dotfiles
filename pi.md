@@ -7,9 +7,12 @@
 - `pi/agent/settings.template.json` — шаблон `~/.pi/agent/settings.json` с проверенными pinned пакетами.
 - `pi/agent/AGENTS.md` — глобальные инструкции для Pi-сессий.
 - `pi/agent/extensions/` — локальные расширения Pi.
+- `pi/agent/extensions/workmux-status.ts` — передаёт Workmux статусы задачи (`working`, `waiting`, `done`).
 - `pi/agent/skills/` — личные skills без секретов.
+- `pi/agent/skills/LICENSE-mattpocock.txt` — лицензия четырёх адаптированных skills `pi-*`.
 - `pi/agent/prompts/` — prompt templates (`/wr`, `/review-diff`, `/research-note`, `/telegram-draft`, `/browser-qa`).
 - `pi/agent/intercom/config.json` — safe config для `pi-intercom`.
+- `pi/agent/themes/dotfiles-light.json` — светлая тема.
 - `scripts/pi-sync.sh` — backup/restore non-secret Pi config.
 
 ## Что не хранить в git
@@ -23,6 +26,14 @@
 - временные subagent artifacts и exported sessions с чувствительным контекстом
 
 ## Установка / восстановление
+
+Этот набор рассчитан на **Pi 1.3.0** и **Node.js 24+**. На новой машине
+сначала установи Pi:
+
+```bash
+npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.3.0
+pi --version
+```
 
 ```bash
 # Из корня dotfiles
@@ -40,7 +51,9 @@
 Файлы с совпадающими путями могут обновиться. Файлы, которые есть только
 в каталоге назначения, сохраняются в обоих направлениях.
 
-После восстановления:
+Restore не устанавливает npm-пакеты. После него установи
+[закреплённые версии ниже](#текущий-пакетный-стек) и проверь `pi list`.
+Для работающей установки это не обязательное обновление.
 
 ```bash
 pi list
@@ -55,45 +68,65 @@ pi --version
 ```
 
 Копирует non-secret Pi assets из `~/.pi/agent` в `pi/agent/`. Секреты, package caches и sessions не копируются.
+Исключения проверяют имена путей. Перед коммитом проверь содержимое изменений,
+особенно локальные настройки разрешений и сгенерированные файлы расширений.
 
 ## Текущий пакетный стек
 
-Пакеты в `settings.template.json` pinned для воспроизводимости. Live `~/.pi/agent/settings.json` может быть rolling, если пакеты установлены без `@version`.
+Версии в `settings.template.json` закреплены для прямых зависимостей.
+Транзитивные пакеты npm при этом не фиксируются. Рабочий `settings.json`
+может использовать другой набор.
 
-| Пакет | Зачем |
-|---|---|
-| `@plannotator/pi-extension` | визуальный plan review, code review, markdown annotation |
-| `pi-subagents` | `scout`/`researcher`/`planner`/`worker`/`reviewer`/`oracle`, chains, parallel, async |
-| `@devkade/pi-plan` | быстрый read-only `/plan` с approval handoff |
-| `@sentiolabs/pi-frontend-design` | качественные frontend/UI задачи |
-| `pi-web-access` | web search, fetch, GitHub clone, PDFs, YouTube/local video understanding |
-| `pi-codex-image-gen` | raster image generation через Codex login |
-| `pi-chrome-dev-tools` | живой Chrome с persistent profile и AX snapshot tools |
-| `pi-playwright` | repeatable browser QA через Playwright skill |
-| `pi-intercom` | 1:1 связь между Pi-сессиями и supervisor bridge для subagents |
-| `pi-skill-palette` | явный выбор skills через `/skill` palette |
-| `@gotgenes/pi-permission-system` | allow/ask/deny policy для tools, bash, paths, MCP и subagents |
-| `@juicesharp/rpiv-ask-user-question` | структурные clarifying questions вместо свободного guessing |
-| `@juicesharp/rpiv-btw` | side questions через `/btw` без загрязнения основной беседы |
-| `pi-markdown-preview` | rendered preview/export для Markdown, LaTeX, diff и code файлов |
+| Пакет | Версия | Зачем |
+|---|---|---|
+| `@plannotator/pi-extension` | `0.28.17` | визуальный review планов и кода |
+| `pi-subagents` | `0.80.0` | роли, параллельные и асинхронные задачи |
+| `@devkade/pi-plan` | `0.2.2` | read-only `/plan` |
+| `@sentiolabs/pi-frontend-design` | `0.1.1` | frontend/UI; требует Node.js 24+ |
+| `pi-web-access` | `0.39.0` | поиск и чтение веб-страниц и медиа |
+| `pi-codex-image-gen` | `0.2.0` | генерация изображений через Codex login |
+| `pi-chrome-dev-tools` | `0.1.0` | Chrome с persistent profile и AX tools |
+| `pi-playwright` | `0.1.2` | браузерные проверки |
+| `pi-intercom` | `0.17.0` | связь Pi-сессий |
+| `pi-skill-palette` | `2.2.0` | выбор skills |
+| `@gotgenes/pi-permission-system` | `40.2.0` | политика allow/ask/deny |
+| `@juicesharp/rpiv-ask-user-question` | `2.13.5` | структурные вопросы |
+| `@juicesharp/rpiv-btw` | `2.13.5` | побочные вопросы через `/btw` |
+| `pi-markdown-preview` | `0.21.4` | предпросмотр и экспорт Markdown |
+| `pi-youtube-tools` | `0.1.13` | поиск, метаданные и транскрипты YouTube |
+| `pi-lens` | `4.4.3` | LSP и диагностика |
+| `@upstash/context7-pi` | `0.1.2` | документация библиотек |
+| `@juicesharp/rpiv-todo` | `2.13.5` | список задач |
+| `pi-hud` | `0.9.5` | статус проекта, контекста и агентов |
 
-Установить вручную на новой машине, если не используешь template restore:
+На новой машине после restore установи пакеты следующим блоком. `save_exact`
+нужен, чтобы npm не сохранял диапазоны `^version` вместо точных версий.
 
 ```bash
-pi install npm:@plannotator/pi-extension@0.20.3
-pi install npm:pi-subagents@0.28.0
-pi install npm:@devkade/pi-plan@0.2.2
-pi install npm:@sentiolabs/pi-frontend-design@0.1.1
-pi install npm:pi-web-access@0.10.7
-pi install npm:pi-codex-image-gen@0.1.10
-pi install npm:pi-chrome-dev-tools@0.1.0
-pi install npm:pi-playwright@0.1.1
-pi install npm:pi-intercom@0.6.0
-pi install npm:pi-skill-palette@1.1.0
-pi install npm:@gotgenes/pi-permission-system@16.2.1
-pi install npm:@juicesharp/rpiv-ask-user-question@1.20.0
-pi install npm:@juicesharp/rpiv-btw@1.20.0
-pi install npm:pi-markdown-preview@0.10.0
+(
+  set -e
+  export npm_config_ignore_scripts=true
+  export npm_config_save_exact=true
+  pi install npm:@plannotator/pi-extension@0.28.17
+  pi install npm:pi-subagents@0.80.0
+  pi install npm:@devkade/pi-plan@0.2.2
+  pi install npm:@sentiolabs/pi-frontend-design@0.1.1
+  pi install npm:pi-web-access@0.39.0
+  pi install npm:pi-codex-image-gen@0.2.0
+  pi install npm:pi-chrome-dev-tools@0.1.0
+  pi install npm:pi-playwright@0.1.2
+  pi install npm:pi-intercom@0.17.0
+  pi install npm:pi-skill-palette@2.2.0
+  pi install npm:@gotgenes/pi-permission-system@40.2.0
+  pi install npm:@juicesharp/rpiv-ask-user-question@2.13.5
+  pi install npm:@juicesharp/rpiv-btw@2.13.5
+  pi install npm:pi-markdown-preview@0.21.4
+  pi install npm:pi-youtube-tools@0.1.13
+  pi install npm:pi-lens@4.4.3
+  pi install npm:@upstash/context7-pi@0.1.2
+  pi install npm:@juicesharp/rpiv-todo@2.13.5
+  pi install npm:pi-hud@0.9.5
+)
 ```
 
 ## Обновления
@@ -122,7 +155,7 @@ pi list
 
 ### Маленькие задачи
 
-Обычный YOLO:
+Обычная небольшая задача:
 
 ```text
 Исправь баг X, проверь тестом, кратко покажи diff.

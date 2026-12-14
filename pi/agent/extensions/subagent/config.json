@@ -1,8 +1,11 @@
 {
-  "showAsyncWidget": true,
+  "toolActivation": "eager",
+  "inlineToolDisplay": "summary",
+  "fleetView": true,
+  "asyncWidget": false,
   "parallel": {
     "maxTasks": 8,
-    "concurrency": 4
+    "concurrency": 3
   },
   "intercomBridge": {
     "mode": "always"
