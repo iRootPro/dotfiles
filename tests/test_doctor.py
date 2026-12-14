@@ -40,6 +40,8 @@ class DoctorTests(unittest.TestCase):
             "GIT_OPTIONAL_LOCKS": "0", "DOCTOR_TEST_LOG": str(self.log),
         }
         shutil.copy2(ROOT / "doctor.sh", self.repo / "doctor.sh")
+        (self.repo / "config").mkdir()
+        shutil.copy2(ROOT / "config/links.tsv", self.repo / "config/links.tsv")
         stub = self.fakebin / "fixture-command"
         stub.write_text(
             f"#!{sys.executable}\n"

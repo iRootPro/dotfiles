@@ -212,48 +212,16 @@ check_config_drift() {
 check_symlinks() {
   section "Symlinks"
 
-  local config_dirs=(
-    agents
-    alacritty
-    bat
-    btop
-    fish
-    kitty
-    lofi-player
-    mc
-    nvim
-    opencode
-    sesh
-    starship
-    tmux
-    workmux
-  )
-
-  if [ "$OS" = "Darwin" ]; then
-    config_dirs+=(cmux ghostty sketchybar)
+  local platform src dst
+  if [ ! -r "$ROOT/config/links.tsv" ]; then
+    fail "config/links.tsv missing"
+    return 0
   fi
-
-  for dir in "${config_dirs[@]}"; do
-    check_link "$ROOT/.config/$dir" "$HOME/.config/$dir"
-  done
-
-  local config_files=(
-    gh/config.yml
-    git/ignore
-  )
-
-  for file in "${config_files[@]}"; do
-    check_link "$ROOT/.config/$file" "$HOME/.config/$file"
-  done
-
-  check_link "$ROOT/.zshrc" "$HOME/.zshrc"
-  check_link "$ROOT/.tmux.conf" "$HOME/.tmux.conf"
-
-  if [ "$OS" = "Darwin" ]; then
-    check_link "$ROOT/.config/qutebrowser/config.py" "$HOME/.qutebrowser/config.py"
-    check_link "$ROOT/.skhdrc" "$HOME/.skhdrc"
-    check_link "$ROOT/.yabairc" "$HOME/.yabairc"
-  fi
+  while IFS=$'\t' read -r platform src dst; do
+    case "$platform:$OS" in
+      all:*|darwin:Darwin) check_link "$ROOT/$src" "$HOME/$dst" ;;
+    esac
+  done <"$ROOT/config/links.tsv"
 }
 
 is_managed_script_file() {

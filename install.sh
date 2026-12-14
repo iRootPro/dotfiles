@@ -1,41 +1,69 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-DOTFILES="$(cd "$(dirname "$0")" && pwd)"
+DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 OS="$(uname -s)"
+DRY_RUN=0
+BACKUP=0
 
 # --- Цвета ---
 green() { printf "\033[32m%s\033[0m\n" "$1"; }
 yellow() { printf "\033[33m%s\033[0m\n" "$1"; }
 red() { printf "\033[31m%s\033[0m\n" "$1"; }
 
-# --- Симлинк с бэкапом ---
-link() {
-  local src="$1" dst="$2"
-  local backup src_real dst_real
-
-  mkdir -p "$(dirname "$dst")"
-
-  src_real="$(realpath "$src")"
-  if [ -e "$dst" ] || [ -L "$dst" ]; then
-    dst_real="$(realpath "$dst" 2>/dev/null || true)"
-    if [ -n "$dst_real" ] && [ "$dst_real" = "$src_real" ]; then
-      green "  ✓ $dst уже настроен"
-      return
+# --- Симлинки ---
+check_parent_dirs() {
+  local parent="${1%/*}"
+  while [ "$parent" != "${HOME%/}" ]; do
+    if [ -L "$parent" ] || { [ -e "$parent" ] && [ ! -d "$parent" ]; }; then
+      red "  Конфликт: родительский путь $parent — не обычный каталог" >&2
+      return 1
     fi
+    parent="${parent%/*}"
+  done
+}
+
+link_config() {
+  local src="$1" dst="$2" action="$3" backup="" src_real dst_real
+  if [ ! -e "$src" ]; then
+    red "  Отсутствует источник: $src" >&2
+    return 1
+  fi
+  src_real="$(realpath "$src")" || return 1
+  if [ -e "$dst" ]; then
+    dst_real="$(realpath "$dst" 2>/dev/null)" || return 1
+    [ "$dst_real" != "$src_real" ] || return 0
   fi
 
-  if [ -L "$dst" ] && [ "$(readlink "$dst")" = "$src" ]; then
-    green "  ✓ $dst уже настроен"
-    return
-  fi
+  check_parent_dirs "$dst" || return 1
 
   if [ -e "$dst" ] || [ -L "$dst" ]; then
-    backup="${dst}.bak.$(date +%Y%m%d%H%M%S)"
-    yellow "  Бэкап: $dst → $backup"
-    mv "$dst" "$backup"
+    if [ "$BACKUP" -eq 0 ]; then
+      red "  Конфликт: $dst уже существует (для замены с бэкапом: --backup)" >&2
+      return 1
+    fi
+    if [ "$action" != "apply" ]; then
+      yellow "  Бэкап и замена: $dst → $src"
+      return 0
+    fi
+    backup="$(mktemp -d "${dst}.bak.XXXXXXXX")" || return 1
+    if ! mv "$dst" "$backup/original"; then
+      rmdir "$backup"
+      return 1
+    fi
+    yellow "  Бэкап: $dst → $backup/original"
+  elif [ "$action" != "apply" ]; then
+    green "  Ссылка: $dst → $src"
+    return 0
   fi
-  ln -s "$src" "$dst"
+
+  mkdir -p "${dst%/*}" || return 1
+  if ! ln -ns "$src" "$dst"; then
+    if [ -n "$backup" ] && [ ! -e "$dst" ] && [ ! -L "$dst" ]; then
+      mv "$backup/original" "$dst" && rmdir "$backup"
+    fi
+    return 1
+  fi
   green "  ✓ $dst → $src"
 }
 
@@ -63,24 +91,21 @@ install_linux_packages() {
 }
 
 install_packages() {
-  local packages=(
-    neovim tmux fish kitty starship zoxide fzf
-    bat eza fd ripgrep git-delta direnv gitmux
-    lazygit btop jq sesh workmux go
-  )
-
   if [ "$OS" = "Darwin" ]; then
+    local brew_bin
     if ! command -v brew &>/dev/null; then
-      yellow "Установка Homebrew..."
-      /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+      if [ ! -x /opt/homebrew/bin/brew ] && [ ! -x /usr/local/bin/brew ]; then
+        yellow "Установка Homebrew..."
+        /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+      fi
+      for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+        [ -x "$brew_bin" ] || continue
+        export PATH="${brew_bin%/*}:$PATH"
+        break
+      done
     fi
-    if [ -f "$DOTFILES/Brewfile" ]; then
-      green "Установка пакетов через brew bundle..."
-      brew bundle --file="$DOTFILES/Brewfile"
-    else
-      green "Установка пакетов через brew..."
-      brew install "${packages[@]}" zsh-autosuggestions zsh-syntax-highlighting 2>/dev/null || true
-    fi
+    green "Установка недостающих пакетов через brew bundle..."
+    HOMEBREW_NO_AUTO_UPDATE=1 brew bundle install --no-upgrade --file="$DOTFILES/Brewfile"
 
   elif [ "$OS" = "Linux" ]; then
     if command -v apt &>/dev/null; then
@@ -151,96 +176,61 @@ install_from_binary() {
     go install github.com/arl/gitmux@latest 2>/dev/null || yellow "  Пропущено (нужен go)"
   fi
   # bat на Ubuntu называется batcat
-  if command -v batcat &>/dev/null && ! command -v bat &>/dev/null; then
+  if command -v batcat &>/dev/null && ! command -v bat &>/dev/null &&
+     [ ! -e "$HOME/.local/bin/bat" ] && [ ! -L "$HOME/.local/bin/bat" ]; then
     mkdir -p "$HOME/.local/bin"
-    ln -sf "$(command -v batcat)" "$HOME/.local/bin/bat"
+    ln -s "$(command -v batcat)" "$HOME/.local/bin/bat"
     green "  ✓ batcat → bat"
   fi
   # fd на Ubuntu называется fdfind
-  if command -v fdfind &>/dev/null && ! command -v fd &>/dev/null; then
+  if command -v fdfind &>/dev/null && ! command -v fd &>/dev/null &&
+     [ ! -e "$HOME/.local/bin/fd" ] && [ ! -L "$HOME/.local/bin/fd" ]; then
     mkdir -p "$HOME/.local/bin"
-    ln -sf "$(command -v fdfind)" "$HOME/.local/bin/fd"
+    ln -s "$(command -v fdfind)" "$HOME/.local/bin/fd"
     green "  ✓ fdfind → fd"
   fi
 }
 
 # --- Линковка конфигов ---
 link_configs() {
-  green "Линковка конфигов..."
+  local action="$1" platform src dst failed=0
+  [ -r "$DOTFILES/config/links.tsv" ] || return 1
+  while IFS=$'\t' read -r platform src dst; do
+    case "$platform:$OS" in
+      all:*|darwin:Darwin) ;;
+      *) continue ;;
+    esac
+    if ! link_config "$DOTFILES/$src" "$HOME/$dst" "$action"; then
+      [ "$action" != "apply" ] || return 1
+      failed=1
+    fi
+  done <"$DOTFILES/config/links.tsv"
+  return "$failed"
+}
 
-  mkdir -p "$HOME/.config"
-
-  local config_dirs=(
-    agents
-    alacritty
-    bat
-    btop
-    fish
-    kitty
-    lofi-player
-    mc
-    nvim
-    opencode
-    sesh
-    starship
-    tmux
-    workmux
-  )
-
-  if [ "$OS" = "Darwin" ]; then
-    config_dirs+=(cmux ghostty sketchybar)
+init_config_file() {
+  local dst="$1" action="$2" template="${3:-}"
+  [ ! -e "$dst" ] && [ ! -L "$dst" ] || return 0
+  check_parent_dirs "$dst" || return 1
+  if [ "$action" != "apply" ]; then
+    green "  Создать: $dst"
+    return 0
   fi
-
-  for dir in "${config_dirs[@]}"; do
-    [ -e "$DOTFILES/.config/$dir" ] || continue
-    link "$DOTFILES/.config/$dir" "$HOME/.config/$dir"
-  done
-
-  local config_files=(
-    gh/config.yml
-    git/ignore
-  )
-
-  for file in "${config_files[@]}"; do
-    [ -e "$DOTFILES/.config/$file" ] || continue
-    link "$DOTFILES/.config/$file" "$HOME/.config/$file"
-  done
-
-  # Local sesh bookmarks stay outside the dotfiles repository.
-  mkdir -p "$HOME/.local/state/sesh"
-  touch "$HOME/.local/state/sesh/projects.toml"
-
-  # Файлы в домашней директории
-  link "$DOTFILES/.zshrc" "$HOME/.zshrc"
-  link "$DOTFILES/.tmux.conf" "$HOME/.tmux.conf"
-
-  # Локальные команды dotfiles
-  if [ -x "$DOTFILES/bin/dotfiles" ]; then
-    link "$DOTFILES/bin/dotfiles" "$HOME/.local/bin/dotfiles"
-  fi
-  if [ -x "$DOTFILES/bin/dotfiles-qutebrowser-sidecar" ]; then
-    link "$DOTFILES/bin/dotfiles-qutebrowser-sidecar" "$HOME/.local/bin/dotfiles-qutebrowser-sidecar"
-  fi
-
-  # gitconfig из шаблона (не перезаписывает существующий)
-  if [ ! -f "$HOME/.gitconfig" ]; then
-    cp "$DOTFILES/.gitconfig.template" "$HOME/.gitconfig"
+  mkdir -p "${dst%/*}" || return 1
+  if [ -n "$template" ]; then
+    [ -r "$template" ] || return 1
+    (umask 077; set -o noclobber; cat "$template" >"$dst") || return 1
     yellow "  Скопирован .gitconfig.template → ~/.gitconfig — заполни имя и email!"
   else
-    green "  ✓ ~/.gitconfig уже существует (пропущено)"
+    (set -o noclobber; : >"$dst")
   fi
+}
 
-  # macOS-only
-  if [ "$OS" = "Darwin" ]; then
-    mkdir -p "$HOME/.qutebrowser"
-    link "$DOTFILES/.config/qutebrowser/config.py" "$HOME/.qutebrowser/config.py"
-    link "$DOTFILES/.skhdrc" "$HOME/.skhdrc"
-    link "$DOTFILES/.yabairc" "$HOME/.yabairc"
-  fi
-
-  if [ -x "$DOTFILES/bin/dotfiles-theme" ]; then
-    "$DOTFILES/bin/dotfiles-theme" set catppuccin-mocha --no-reload >/dev/null 2>&1 || true
-  fi
+configure() {
+  local action="$1"
+  link_configs "$action" &&
+    init_config_file "$HOME/.gitconfig" "$action" "$DOTFILES/.gitconfig.template" &&
+    init_config_file "$HOME/.local/state/sesh/projects.toml" "$action"
 }
 
 # --- Tmux Plugin Manager ---
@@ -298,41 +288,79 @@ install_go_tools() {
     return
   fi
 
-  green "Установка Go-утилит..."
-  go install github.com/go-delve/delve/cmd/dlv@latest
-  go install golang.org/x/tools/gopls@latest
-  green "  ✓ delve, gopls"
+  local gobin gopath
+  gobin="$(go env GOBIN)"
+  if [ -z "$gobin" ]; then
+    gopath="$(go env GOPATH)"
+    gobin="${gopath%%:*}/bin"
+  fi
+  if ! command -v dlv &>/dev/null && [ ! -x "$gobin/dlv" ]; then
+    go install github.com/go-delve/delve/cmd/dlv@latest
+  fi
+  if ! command -v gopls &>/dev/null && [ ! -x "$gobin/gopls" ]; then
+    go install golang.org/x/tools/gopls@latest
+  fi
 }
 
 # --- Main ---
+usage() {
+  cat <<'EOF'
+Usage: ./install.sh [--packages-only | --links-only] [--dry-run] [--backup]
+
+Default: install missing packages, apply configs, then install TPM.
+  --packages-only  Install missing packages, fonts and Go tools; skip config links and TPM.
+  --links-only     Apply config links and create missing local config files.
+  --dry-run        Preview the selected steps without writing files or running installers.
+  --backup         Move conflicting destinations to adjacent .bak.* directories before linking.
+EOF
+}
+
 main() {
-  echo ""
-  green "╔══════════════════════════════════╗"
-  green "║     Dotfiles Installer           ║"
-  green "║     OS: $OS                      ║"
-  green "╚══════════════════════════════════╝"
-  echo ""
+  local mode="all"
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --packages-only|--links-only)
+        if [ "$mode" != "all" ]; then usage >&2; return 2; fi
+        mode="$1"
+        ;;
+      --dry-run) DRY_RUN=1 ;;
+      --backup) BACKUP=1 ;;
+      -h|--help) usage; return 0 ;;
+      *) usage >&2; return 2 ;;
+    esac
+    shift
+  done
 
-  install_packages
-  echo ""
-  link_configs
-  echo ""
-  install_tpm
-  echo ""
-  install_fonts
-  echo ""
-  install_go_tools
-  echo ""
+  if [ "$mode" != "--packages-only" ]; then
+    configure "preview" || return 1
+  fi
+  if [ "$DRY_RUN" -eq 1 ]; then
+    [ "$mode" = "--links-only" ] || green "  Установка недостающих пакетов, шрифтов и Go-утилит ($OS)"
+    [ "$mode" != "all" ] || green "  Установка TPM при его отсутствии"
+    return 0
+  fi
+  # Apply and bootstrap operations in different checkouts can target the same HOME.
+  INSTALL_LOCK="$HOME/.dotfiles-install.lock"
+  if ! mkdir "$INSTALL_LOCK"; then
+    red "Не удалось создать $INSTALL_LOCK. Проверь, не запущена ли другая установка." >&2
+    return 1
+  fi
+  trap 'rmdir "$INSTALL_LOCK"' EXIT
 
-  green "═══════════════════════════════════"
-  green "  Готово! Перезапусти терминал."
-  green "═══════════════════════════════════"
-  echo ""
-  yellow "  Следующие шаги:"
-  echo "  1. Открой новый терминал"
-  echo "  2. Запусти nv — плагины установятся автоматически"
-  echo "  3. Проверь: starship, zoxide, fzf, bat, eza"
-  echo ""
+  if [ "$mode" != "--links-only" ]; then
+    install_packages
+    [ "$OS" = "Darwin" ] || install_fonts
+    install_go_tools
+  fi
+  if [ "$mode" != "--packages-only" ]; then
+    configure "apply" || return 1
+  fi
+  if [ "$mode" = "all" ]; then
+    install_tpm
+  fi
+  rmdir "$INSTALL_LOCK"
+  trap - EXIT
+  green "Готово. Для проверки запусти ./doctor.sh"
 }
 
 main "$@"

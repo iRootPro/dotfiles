@@ -9,17 +9,18 @@ git.
 ```bash
 git clone git@github.com:iRootPro/dotfiles.git ~/dotfiles
 cd ~/dotfiles
+./install.sh --dry-run
 ./install.sh
 ./doctor.sh
 ```
 
-`install.sh` installs Homebrew when missing, runs `brew bundle` from `Brewfile`,
+`install.sh` installs Homebrew when missing, runs `brew bundle install --no-upgrade` from `Brewfile`,
 links dotfiles into `$HOME`, installs tmux TPM, fonts, and Go dev tools.
 
 If `brew bundle` reports missing apps later:
 
 ```bash
-brew bundle --file ~/dotfiles/Brewfile
+brew bundle install --no-upgrade --file ~/dotfiles/Brewfile
 ```
 
 ## Linux
@@ -27,6 +28,7 @@ brew bundle --file ~/dotfiles/Brewfile
 ```bash
 git clone git@github.com:iRootPro/dotfiles.git ~/dotfiles
 cd ~/dotfiles
+./install.sh --dry-run
 ./install.sh
 ./doctor.sh
 ```
@@ -50,7 +52,8 @@ After `install.sh`, restore local state that must not live in git:
 ```bash
 cd ~/dotfiles
 git pull
-./install.sh
+./install.sh --links-only --dry-run
+./install.sh --links-only
 ./doctor.sh
 ```
 
@@ -63,7 +66,13 @@ old-clone path references, broken symlinks, and tracked secret-like paths.
 ## Expected Layout
 
 - Repo lives at `~/dotfiles` on new machines.
-- App configs are linked per directory into `~/.config`.
+- `config/links.tsv` defines managed paths. OpenCode uses individual managed
+  entries in an ordinary app directory. A matching existing directory link
+  still works; migrating away from it requires moving that link aside first.
+- Existing destinations are preserved by default. Review `./install.sh
+  --dry-run --backup` before explicitly opting into replacement. To restore
+  a destination, move the new link aside and move `.bak.*/original` back.
+- Themes are chosen separately with `dotfiles theme set`.
 - Fish is the primary login/terminal/tmux shell; Bash is used for scripts.
 - Home files like `.zshrc` and `.tmux.conf` are symlinked; `.skhdrc` and `.yabairc` are macOS-only.
 - Personal identity and secrets are restored manually or from a password manager.

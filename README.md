@@ -47,15 +47,21 @@ opencode-сессии нужно перезапустить.
 ```bash
 git clone git@github.com:iRootPro/dotfiles.git ~/dotfiles
 cd ~/dotfiles
+./install.sh --dry-run
 ./install.sh
 ```
 
-Скрипт автоматически:
-1. Установит основные пакеты (на macOS через `Brewfile`/`brew bundle`; на Linux через системный пакетный менеджер и fallback-установщики)
-2. Создаст per-app симлинки в `~/.config` (`kitty`, `tmux`, `fish`, `nvim`, macOS-only `cmux`/`ghostty` и т.д.), не заменяя весь `~/.config`
-3. Скопирует `.gitconfig.template` в `~/.gitconfig` (заполни имя и email)
-4. Установит шрифт MesloLGLDZ Nerd Font
-5. Установит TPM для tmux и Go-утилиты (gopls, delve)
+Полная установка добавляет недостающие пакеты, шрифт Meslo и Go-утилиты,
+применяет `config/links.tsv` и устанавливает TPM. На macOS пакеты берутся
+из `Brewfile`; уже установленные формулы и casks не обновляются.
+
+`--packages-only` запускает установку зависимостей без конфигов и TPM;
+`--links-only` применяет только конфиги. Обычная установка останавливается
+при конфликте. После проверки `--dry-run --backup` можно добавить `--backup`:
+файл, каталог или ссылка назначения переедет в соседний `.bak.*/original`.
+Через конфликтующий родительский симлинк скрипт не пишет даже с `--backup`.
+Для OpenCode линкуются только записи из манифеста. `~/.gitconfig` создаётся
+из шаблона, если его ещё нет. Тема выбирается отдельно: `dotfiles theme set catppuccin-mocha`.
 
 После установки проверь окружение:
 
@@ -148,6 +154,7 @@ dotfiles debug --print
 ```bash
 git clone git@github.com:iRootPro/dotfiles.git ~/dotfiles
 cd ~/dotfiles
+./install.sh --dry-run
 ./install.sh
 ./doctor.sh
 ```
