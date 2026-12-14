@@ -128,6 +128,8 @@ class DoctorTests(unittest.TestCase):
             (self.fakebin / name).symlink_to(stub)
         self.put("bin/dotfiles", "#!/bin/sh\nexit 0\n")
         (self.fakebin / "dotfiles").symlink_to(self.repo / "bin/dotfiles")
+        (self.home / ".local/bin").mkdir(parents=True)
+        (self.home / ".local/bin/dotfiles").symlink_to(self.repo / "bin/dotfiles")
         self.put(".config/fish/config.fish", "# fixture\n")
         self.put(".config/fish/functions/owned.fish", "function owned\nend\n")
         self.put(".config/tmux/scripts/tmux-new-session.sh")
