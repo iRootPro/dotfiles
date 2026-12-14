@@ -18,7 +18,7 @@ Show the curated app and CLI catalog used by these dotfiles.
 
 Options:
   --tier TIER          Filter by tier: core, dev, optional
-  --category CATEGORY  Filter by category: terminal, shell, git, editor, data, lang, tmux, font
+  --category CATEGORY  Filter by category: terminal, shell, git, editor, data, lang, tmux, font, media, docs, browser
   --kind KIND          Filter by macOS install kind: brew, cask
   --status STATUS      Filter by status: installed, missing, unknown
   --missing           Show only missing apps/tools

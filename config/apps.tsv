@@ -4,6 +4,7 @@ btop	terminal	dev	brew	btop	btop	btop	btop	btop	Resource monitor
 direnv	shell	dev	brew	direnv	direnv	direnv	direnv	direnv	Directory-local environment loader
 eza	terminal	core	brew	eza	eza	-	eza	eza	Modern ls replacement
 fd	terminal	core	brew	fd	fd	fd-find	fd-find	fd	Fast file finder
+ffmpeg	media	dev	brew	ffmpeg	ffmpeg	ffmpeg	ffmpeg	ffmpeg	Audio and video processing
 fish	shell	core	brew	fish	fish	fish	fish	fish	Primary interactive shell
 fzf	terminal	core	brew	fzf	fzf	fzf	fzf	fzf	Fuzzy finder
 git-delta	git	dev	brew	git-delta	delta	-	git-delta	git-delta	Syntax-highlighted git diffs
@@ -12,9 +13,11 @@ go	lang	dev	brew	go	go	golang-go	golang	go	Go toolchain
 jq	data	core	brew	jq	jq	jq	jq	jq	JSON processor
 lazygit	git	dev	brew	lazygit	lazygit	-	lazygit	lazygit	Terminal UI for git
 neovim	editor	core	brew	neovim	nvim	neovim	neovim	neovim	Main editor
+pandoc	docs	dev	brew	pandoc	pandoc	pandoc	pandoc	pandoc	Document format converter
 ripgrep	terminal	core	brew	ripgrep	rg	ripgrep	ripgrep	ripgrep	Fast text search
 sesh	tmux	dev	brew	sesh	sesh	-	-	-	Tmux session picker
 workmux	tmux	dev	brew	workmux	workmux	-	-	-	Git worktrees and tmux agent workspace
+yt-dlp	media	dev	brew	yt-dlp	yt-dlp	yt-dlp	yt-dlp	yt-dlp	Media downloader
 starship	shell	core	brew	starship	starship	-	starship	starship	Cross-shell prompt
 tmux	terminal	core	brew	tmux	tmux	tmux	tmux	tmux	Terminal multiplexer
 zoxide	shell	core	brew	zoxide	zoxide	zoxide	zoxide	zoxide	Smarter cd command

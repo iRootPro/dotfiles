@@ -2,6 +2,7 @@
 set -uo pipefail
 
 OS="$(uname -s)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 green() { printf "\033[32m%s\033[0m\n" "$1"; }
 yellow() { printf "\033[33m%s\033[0m\n" "$1"; }
@@ -156,32 +157,36 @@ check_brew_orphans() {
 
 # ─── Brew: неиспользуемые пакеты ───
 
-check_brew_unused() {
+check_brew_unlisted() {
   if ! command -v brew &>/dev/null; then return; fi
 
-  bold "Brew: пакеты вне основного набора"
-  dim "  (установлены вручную, не входят в dotfiles/install.sh)"
+  bold "Brew: формулы вне Brewfile"
+  dim "  (установлены по запросу; этот список не определяет, нужны ли они)"
   echo ""
 
-  # Список пакетов которые точно нужны (из install.sh + рабочие инструменты)
-  local keep="neovim|tmux|starship|zoxide|fzf|bat|eza|fd|ripgrep|git-delta|direnv|lazygit|btop|jq|go|gopls|lua-language-server|yaml-language-server|tree-sitter|docker|nvm|pass|wget|yq|pipx|uv|rust|pnpm|openjdk@17|ffmpeg|imagemagick|nmap|telnet"
-
-  local extra=()
-  while IFS= read -r pkg; do
-    echo "$pkg" | grep -qE "^($keep)$" && continue
-    extra+=("$pkg")
-    dim "    $pkg"
-  done < <(brew leaves --installed-on-request 2>/dev/null)
-
-  if [ ${#extra[@]} -gt 0 ]; then
-    echo ""
-    yellow "  ${#extra[@]} пакетов не в основном наборе. Нужны?"
-    yellow "  → brew uninstall ${extra[*]}"
-    echo ""
-  else
-    green "  Только нужные пакеты"
-    echo ""
+  local declared installed pkg
+  if ! declared="$(HOMEBREW_NO_AUTO_UPDATE=1 brew bundle list --formula --file="$ROOT/Brewfile")" ||
+     ! installed="$(HOMEBREW_NO_AUTO_UPDATE=1 brew leaves --installed-on-request)"; then
+    yellow "  Не удалось сравнить установленные формулы с Brewfile"
+    return 0
   fi
+  # Homebrew can print tapped formulae with or without the tap prefix.
+  declared="$(printf '%s\n' "$declared" | sed 's|.*/||')"
+
+  local count=0
+  while IFS= read -r pkg; do
+    [ -n "$pkg" ] || continue
+    printf '%s\n' "$declared" | grep -Fxq -- "${pkg##*/}" && continue
+    dim "    $pkg"
+    count=$((count + 1))
+  done <<<"$installed"
+
+  if [ "$count" -gt 0 ]; then
+    dim "  Формул вне Brewfile: $count"
+  else
+    green "  Все формулы из этого списка есть в Brewfile"
+  fi
+  echo ""
 }
 
 # ─── Большие файлы в домашней директории ───
@@ -314,7 +319,7 @@ main() {
   check_caches
   check_docker
   check_brew_orphans
-  check_brew_unused
+  check_brew_unlisted
   check_large_dirs
   check_logs
   check_pi_agent
@@ -325,7 +330,7 @@ main() {
   echo ""
 
   if [ ${#ITEMS[@]} -eq 0 ]; then
-    green "  Всё чисто, нечего удалять!"
+    green "  Нет рекомендаций с рассчитанным размером"
   else
     for item in "${ITEMS[@]}"; do
       echo "$item"
