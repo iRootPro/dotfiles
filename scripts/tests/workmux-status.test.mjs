@@ -147,6 +147,14 @@ test("malformed broadcasts and unrelated decisions do not change status", async 
   assert.deepEqual(h.statuses(), ["working"]);
 });
 
+test("shutdown clears working without an activity publisher", async () => {
+  const h = await harness();
+  await h.start();
+  assert.equal(h.statuses().at(-1), "working");
+  await h.call("session_shutdown");
+  assert.equal(h.statuses().at(-1), "done");
+});
+
 test("shutdown clears waiting without an activity publisher and unsubscribes", async () => {
   const h = await harness();
   await h.start();

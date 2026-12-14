@@ -145,9 +145,9 @@ export default function (pi: ExtensionAPI) {
 
   pi.on("session_shutdown", async () => {
     unsubscribe();
-    const wasActive = sessionActive;
+    const shouldClearStatus = sessionActive && (parentWorking || activeCount !== undefined || isWaiting());
     sessionActive = false;
-    if (wasActive && (activeCount !== undefined || isWaiting())) await setStatus("done");
+    if (shouldClearStatus) await setStatus("done");
     questionWaits = 0;
     permissionWaits.clear();
     await writes;
