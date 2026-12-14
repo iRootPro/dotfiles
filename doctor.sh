@@ -424,7 +424,7 @@ probe_brewfile() {
         ;;
     esac
   done <<<"$output"
-  [ "$banner" -eq 1 ] && [ "$footer" -eq 1 ] && [ "${#brewfile_unmet[@]}" -gt 0 ] || return 2
+  [ "$banner" -eq 1 ] && [ "$footer" -eq 1 ] && [ -n "${brewfile_unmet[0]+x}" ] || return 2
   return 1
 }
 
@@ -462,7 +462,7 @@ check_brewfile() {
     fi
   fi
 
-  if [ "${#brewfile_unmet[@]}" -gt 0 ]; then
+  if [ -n "${brewfile_unmet[0]+x}" ]; then
     for item in "${brewfile_unmet[@]}"; do
       found=0
       for candidate in "${all_unmet[@]}"; do
@@ -477,7 +477,7 @@ check_brewfile() {
   fi
   for item in "${all_unmet[@]}"; do
     found=0
-    if [ "${#brewfile_unmet[@]}" -gt 0 ]; then
+    if [ -n "${brewfile_unmet[0]+x}" ]; then
       for candidate in "${brewfile_unmet[@]}"; do
         [ "$item" = "$candidate" ] && found=1
       done

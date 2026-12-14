@@ -2,6 +2,7 @@
 
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -43,10 +44,10 @@ class BootstrapTests(unittest.TestCase):
         path.write_text("#!/bin/sh\n" + body + "\n")
         path.chmod(0o755)
 
-    def run_script(self, script, *args, status=0):
+    def run_script(self, script, *args, status=0, root=ROOT):
         result = subprocess.run(
-            ["/bin/bash", str(ROOT / script), *args],
-            env=self.env, cwd=ROOT, capture_output=True, text=True,
+            ["/bin/bash", str(root / script), *args],
+            env=self.env, cwd=root, capture_output=True, text=True,
         )
         self.assertEqual(result.returncode, status, result.stdout + result.stderr)
         return re.sub(r"\x1b\[[0-9;]*m", "", result.stdout + result.stderr)
@@ -103,6 +104,32 @@ class BootstrapTests(unittest.TestCase):
             self.log.read_text().splitlines(),
             [f"bundle install --no-upgrade --file={ROOT / 'Brewfile'}"],
         )
+
+    def test_missing_git_template_is_rejected_before_packages_or_links(self):
+        repo = self.home.parent / "repo"
+        (repo / "config").mkdir(parents=True)
+        shutil.copy2(ROOT / "install.sh", repo / "install.sh")
+        (repo / ".zshrc").touch()
+        (repo / "config/links.tsv").write_text("all\t.zshrc\t.zshrc\n")
+        output = self.run_script("install.sh", root=repo, status=1)
+        self.assertIn(".gitconfig.template", output)
+        self.assertFalse(list(self.home.iterdir()))
+        self.assertFalse(self.log.exists())
+
+    def test_apt_skips_already_installed_packages(self):
+        self.stub("uname", "echo Linux")
+        self.stub("sudo", 'printf "%s\\n" "$*" >>"$BREW_TEST_LOG"')
+        self.stub("apt", "exit 99")
+        self.stub("dpkg-query", '[ "$3" = fish ] && printf installed')
+        self.stub("fc-list", "echo Meslo")
+        for cmd in ("starship", "zoxide", "eza", "delta", "lazygit", "sesh",
+                    "workmux", "gitmux", "bat", "fd"):
+            self.stub(cmd, "exit 99")
+        self.run_script("install.sh", "--packages-only")
+        calls = self.log.read_text().splitlines()
+        self.assertIn("apt update -qq", calls)
+        self.assertIn("apt install --no-upgrade -y -qq neovim", calls)
+        self.assertFalse(any(call.endswith(" fish") for call in calls))
 
     def test_cleanup_lists_only_formulas_outside_brewfile(self):
         output = self.run_script("cleanup.sh")

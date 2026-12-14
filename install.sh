@@ -71,17 +71,21 @@ link_config() {
 install_linux_packages() {
   local manager="$1"
   shift
-  local package failed=0
+  local package status failed=0
 
   for package in "$@"; do
     case "$manager" in
       apt)
-        sudo apt install -y -qq "$package" >/dev/null 2>&1 || failed=1
+        status="$(dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null)" || status=""
+        [ "$status" != "installed" ] || continue
+        sudo apt install --no-upgrade -y -qq "$package" >/dev/null 2>&1 || failed=1
         ;;
       dnf)
+        rpm -q "$package" >/dev/null 2>&1 && continue
         sudo dnf install -y "$package" >/dev/null 2>&1 || failed=1
         ;;
       pacman)
+        pacman -Q "$package" >/dev/null 2>&1 && continue
         sudo pacman -S --noconfirm --needed "$package" >/dev/null 2>&1 || failed=1
         ;;
     esac
@@ -166,10 +170,6 @@ install_from_binary() {
     yellow "Установка workmux..."
     cargo install workmux 2>/dev/null || yellow "  Пропущено (нужен cargo; установи workmux вручную)"
   fi
-  # btop
-  if ! command -v btop &>/dev/null; then
-    sudo apt install -y btop 2>/dev/null || sudo dnf install -y btop 2>/dev/null || yellow "  btop: установи вручную"
-  fi
   # gitmux
   if ! command -v gitmux &>/dev/null; then
     yellow "Установка gitmux..."
@@ -212,13 +212,16 @@ init_config_file() {
   local dst="$1" action="$2" template="${3:-}"
   [ ! -e "$dst" ] && [ ! -L "$dst" ] || return 0
   check_parent_dirs "$dst" || return 1
+  if [ -n "$template" ] && [ ! -r "$template" ]; then
+    red "  Не удалось прочитать шаблон: $template" >&2
+    return 1
+  fi
   if [ "$action" != "apply" ]; then
     green "  Создать: $dst"
     return 0
   fi
   mkdir -p "${dst%/*}" || return 1
   if [ -n "$template" ]; then
-    [ -r "$template" ] || return 1
     (umask 077; set -o noclobber; cat "$template" >"$dst") || return 1
     yellow "  Скопирован .gitconfig.template → ~/.gitconfig — заполни имя и email!"
   else

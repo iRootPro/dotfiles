@@ -157,10 +157,10 @@ class DoctorTests(unittest.TestCase):
                  "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false",
                  "commit", "-qm", "fixture")
 
-    def run_doctor(self, *args, **env):
+    def run_doctor(self, *args, shell=BASH, **env):
         self.log.write_text("")
         result = subprocess.run(
-            [BASH, str(self.repo / "doctor.sh"), *args], cwd=self.repo,
+            [shell, str(self.repo / "doctor.sh"), *args], cwd=self.repo,
             env={**self.env, **env}, capture_output=True, text=True, timeout=30,
         )
         if result.returncode != 2:
@@ -420,6 +420,13 @@ class DoctorTests(unittest.TestCase):
                 self.assertIn(f"Result: {data['warnings']} warnings, {data['checks']} checks", clean)
                 self.assertEqual(summary.stdout, f"WARN {data['warnings']} warnings, {data['checks']} checks\n")
                 self.assert_read_only_brew_calls()
+
+    def test_outdated_only_report_with_system_bash(self):
+        self.setup_brew_fixture()
+        result = self.run_doctor(shell="/bin/bash", DOCTOR_TEST_BREW="outdated")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("Brewfile outdated packages: Formula fish, Cask font-demo", result.stdout)
+        self.assertNotIn("Brewfile missing packages:", result.stdout)
 
     def test_brew_query_and_protocol_errors_are_not_reported_as_missing(self):
         self.setup_brew_fixture()
